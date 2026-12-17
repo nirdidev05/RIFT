@@ -52,3 +52,21 @@ Tests unitaires : python3 -m unittest discover -s tests.
 Test Ollama réel, uniquement sur une machine préparée : RIFT_RUN_OLLAMA_INTEGRATION=1 python3 -m unittest discover -s tests/integration.
 
 Ne pas prétendre qu’une inférence ou une connexion application a réussi sans exécution réelle.
+
+## Build the frozen retrieval corpus
+
+The complete CoalitionTravel v0.2.1 training split is materialized in `corpus/data/annotated_examples_v0.2.1.jsonl`. Rebuild it from the exact CoalitionTravel checkout; the builder verifies all declared source hashes, audit correspondence, the existing `TravelRequestDraft` validation contract, train-only IDs, and the frozen output digest before writing.
+
+```bash
+python3 scripts/build_corpus.py --source-root /path/to/technique-ia-tp
+```
+
+The CoalitionTravel Python dependencies, including Pydantic v2, must be available to that Python interpreter. The same checkout may be selected with `RIFT_COALITIONTRAVEL_ROOT` instead of `--source-root`. Expected result: 1,250 records, 1,011,050 bytes, SHA-256 `a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b`.
+
+Run the corpus integrity tests with the source checkout available:
+
+```bash
+RIFT_COALITIONTRAVEL_ROOT=/path/to/technique-ia-tp python3 -m unittest discover -s tests
+```
+
+Validation and test are evaluation-query splits only; the builder never places their records in the retrieval corpus.

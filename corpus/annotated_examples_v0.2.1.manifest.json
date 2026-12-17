@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
-  "corpus_version": "rift-coalitiontravel-annotated-train-v0.2.1-proposed-1",
-  "status": "proposed_specification_not_materialized",
+  "corpus_version": "rift-coalitiontravel-annotated-train-v0.2.1-1",
+  "status": "materialized_and_verified",
   "dataset": {
     "name": "CoalitionTravel fine-tuning extraction dataset",
     "version": "0.2.1",
@@ -167,8 +167,8 @@
   "corpus_serialization": {
     "records": 1250,
     "bytes": 1011050,
-    "proposed_corpus_sha256": "a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b",
-    "hash_scope": "SHA-256 of proposed canonical JSONL serialized in source train row order, including LF after each record; computed from inspected v0.2.1 source, not a committed corpus file"
+    "sha256": "a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b",
+    "hash_scope": "SHA-256 of the committed canonical JSONL artifact, in source train row order, including LF after each record"
   },
   "additional_source_artifacts": {
     "train_no_policy.jsonl": {
@@ -212,5 +212,11 @@
       "sha256": "02aa60436ea21c6e4d23f0152a1aa9ae1f1891bc4c905c46b921c077bb0bfb10",
       "use": "annotation policy; no retrieval content"
     }
+  },
+  "artifact": {
+    "path": "corpus/data/annotated_examples_v0.2.1.jsonl",
+    "records": 1250,
+    "bytes": 1011050,
+    "sha256": "a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b"
   }
 }

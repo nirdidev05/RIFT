@@ -1,6 +1,6 @@
 # RIFT corpus specification: annotated CoalitionTravel examples v0.2.1
 
-**Status:** corpus decision frozen; this is a specification and audit record, not a retrieval implementation or a bundled dataset. The proposed canonical corpus is the complete `train.jsonl` split only. Dataset files remain in the CoalitionTravel source checkout.
+**Status:** corpus decision frozen; its canonical JSONL is materialized and verified at `corpus/data/annotated_examples_v0.2.1.jsonl`. This is a data artifact, not a retrieval implementation. The source dataset remains in the CoalitionTravel checkout.
 
 ## Decision and source
 
@@ -28,7 +28,7 @@ One UTF-8 JSON object per line, ordered by source train row, serialized with com
 
 `example_id` comes from the matching train row of `audit_dataset.jsonl`. The mapping is accepted only when the extracted request and parsed assistant JSON equal that audit row's `text` and `expected`. The source hash is SHA-256 over the exact UTF-8 bytes of the corresponding `train.jsonl` line, without LF/CRLF. `query_text` is the stripped text inside the request tags, byte-for-byte otherwise. `gold_output` is parsed JSON stored separately from retrieval text. Only `query_text` may be embedded and searched; attach `gold_output` to a prompt only after selecting the example. Do not embed IDs, reference dates, prompt wrappers, labels, output JSON, or audit metadata.
 
-The manifest's proposed corpus checksum is SHA-256 of the entire canonical JSONL serialization above, including one LF after every record. It is a reproducible digest computed from the inspected source; the corresponding corpus JSONL is not bundled or indexed by this phase.
+The machine-readable manifest records the SHA-256 of the materialized canonical JSONL serialization above, including one LF after every record. The artifact is committed in RIFT; no retrieval index is built in this phase.
 
 ## Leakage and duplicate audit
 
@@ -56,12 +56,12 @@ Recommendation: index the complete training split. At 1,250 examples it is small
 2. Verify all source hashes in the JSON manifest, including `train.jsonl`, the matching audit file, `manifest.json` and `dataset_freeze.json`.
 3. Extract the request text from each train user message and parse the assistant JSON. Map row order to the audit train IDs and require exact text/output equality.
 4. Check 1,250 unique IDs, train-only membership, no ID overlap with validation/test, 15 required top-level keys, JSON/Pydantic validity, and duplicate counts using the definitions above.
-5. Serialize the canonical records as specified and compare the resulting SHA-256 with `proposed_corpus_sha256` in the manifest.
-6. Record any failed check with affected IDs and reasons; never silently filter. No retrieval index is built in this phase.
+5. Run `python3 scripts/build_corpus.py --source-root /path/to/technique-ia-tp`; it writes only after the canonical size and SHA-256 pass.
+6. Run `RIFT_COALITIONTRAVEL_ROOT=/path/to/technique-ia-tp python3 -m unittest discover -s tests`. Record any failed check with affected IDs and reasons; never silently filter. No retrieval index is built in this phase.
 
 ## Known limits
 
-The source dataset has automated validation but no human review. The corpus artifact is specified and its canonical digest computed, but no corpus JSONL has been committed or indexed. The reference date is intentionally excluded from embeddings under the query-only policy; it remains part of the application prompt. Whether reference-date-aware query construction should be a future retrieval ablation requires a separate protocol decision, not a silent change to this corpus.
+The source dataset has automated validation but no human review. The canonical corpus JSONL is committed and checksum-verified, but no retrieval index has been built. The reference date is intentionally excluded from embeddings under the query-only policy; it remains part of the application prompt. Whether reference-date-aware query construction should be a future retrieval ablation requires a separate protocol decision, not a silent change to this corpus.
 
 ## Artifact verification record
 
