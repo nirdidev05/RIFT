@@ -1,0 +1,216 @@
+{
+  "manifest_version": "1.0",
+  "corpus_version": "rift-coalitiontravel-annotated-train-v0.2.1-proposed-1",
+  "status": "proposed_specification_not_materialized",
+  "dataset": {
+    "name": "CoalitionTravel fine-tuning extraction dataset",
+    "version": "0.2.1",
+    "frozen_on": "2026-12-07",
+    "source_repository_path": "data/finetuning/v0.2.1",
+    "dataset_manifest_sha256": "43059dcd677c3354183cb6f61ed3af16ee22046872a0b91a1341240f63593cbd",
+    "dataset_freeze_path": "finetuning/dataset_freeze.json",
+    "dataset_freeze_sha256": "e6faf50b0128603cbdf259e070807b642913bcd59e8f8ff71f15bf5053fc6a7e",
+    "audit_file": "data/finetuning/v0.2.1/audit_dataset.jsonl",
+    "audit_file_sha256": "89a7975ae94e94ee156f82207de0585819438fd3abb2d2411677158d92eee2f0"
+  },
+  "source_splits": {
+    "train": {
+      "file": "data/finetuning/v0.2.1/train.jsonl",
+      "records": 1250,
+      "sha256": "7172631133e4546a6ac5278dfc194cb88cb360cd0719e31beb2877ecece0549d",
+      "included_in_retrieval_corpus": true
+    },
+    "validation": {
+      "file": "data/finetuning/v0.2.1/validation.jsonl",
+      "records": 150,
+      "sha256": "916005dca8d52937e4d592985409ab90221c86269f89d32381f5ad7298031681",
+      "evaluation_view": "data/finetuning/v0.2.1/eval_validation.jsonl",
+      "evaluation_view_records": 150,
+      "evaluation_view_sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+      "included_in_retrieval_corpus": false
+    },
+    "test": {
+      "file": "data/finetuning/v0.2.1/test.jsonl",
+      "records": 300,
+      "sha256": "dcb3c2c509ae312fe1dac559a0970aacf464db808f23a5ed9034e2ebd65ab3f8",
+      "evaluation_view": "data/finetuning/v0.2.1/eval_test.jsonl",
+      "evaluation_view_records": 300,
+      "evaluation_view_sha256": "a9cea80cc8e8517102a7ac065a33aac5dc9c7e3bc12680f8f6c2f366adc7415f",
+      "included_in_retrieval_corpus": false
+    }
+  },
+  "canonical_record": {
+    "fields_in_order": [
+      "example_id",
+      "query_text",
+      "gold_output",
+      "source_split",
+      "source_dataset_version",
+      "source_record_hash"
+    ],
+    "example_id_source": "matching train row id from audit_dataset.jsonl; accept only after exact request and gold-output equality",
+    "query_text_source": "text inside <request>...</request> in train.jsonl user message, stripped at boundaries",
+    "gold_output_source": "parsed assistant message JSON object in train.jsonl",
+    "source_split": "train",
+    "source_dataset_version": "0.2.1",
+    "source_record_hash": "SHA-256 of exact UTF-8 train.jsonl record bytes excluding line terminator",
+    "serialization": "UTF-8 JSONL; compact JSON separators; ensure_ascii=false; source row order; LF after each record"
+  },
+  "retrieval_policy": {
+    "retrieval_text_field": "query_text",
+    "gold_output_field": "gold_output",
+    "embedding_policy": "Embed/index query_text only. Keep gold_output separate and attach it to the prompt only after retrieval selection.",
+    "excluded_from_embedding": [
+      "gold_output",
+      "example_id",
+      "source_record_hash",
+      "source_split",
+      "source_dataset_version",
+      "reference_date",
+      "system/user prompt wrappers",
+      "audit metadata, labels, templates, policies and rationale"
+    ],
+    "corpus_source_split": "train",
+    "validation_and_test_in_index": false
+  },
+  "exclusion_rules": {
+    "validation_and_test_records": "Exclude all by split; do not load their text or labels into the retrieval index.",
+    "other_records": "Exclude regression real failures, policies, prompt artifacts, audit-only metadata, and all non-training dataset records.",
+    "malformed_or_mismatched_training_record": "Fail closed and report source ID/reason; never silently drop it.",
+    "duplicates": "Retain all training rows; duplicate analysis is reported but no subset/deduplication is applied.",
+    "excluded_training_records": 0
+  },
+  "duplicate_analysis": {
+    "request_normalization": "Unicode NFKC, casefold, Unicode word tokenization, whitespace normalization",
+    "near_duplicate_definition": "Pairwise token 3-gram Jaccard >= 0.85 and token-count ratio >= 0.80",
+    "exact_duplicates_within_train": 0,
+    "exact_duplicates_within_validation": 0,
+    "exact_duplicates_within_test": 0,
+    "exact_duplicates_across_train_validation": 0,
+    "exact_duplicates_across_train_test": 0,
+    "exact_duplicates_across_validation_test": 0,
+    "near_duplicates_across_train_validation": 0,
+    "near_duplicates_across_train_test": 0,
+    "near_duplicates_across_validation_test": 0,
+    "method_limit": "Lexical near-duplicate check; does not establish semantic equivalence."
+  },
+  "leakage_audit": {
+    "train_ids": 1250,
+    "validation_ids": 150,
+    "test_ids": 300,
+    "id_sets_disjoint": true,
+    "train_to_audit_rows_matched": 1250,
+    "validation_eval_to_audit_rows_matched": 150,
+    "test_eval_to_audit_rows_matched": 300,
+    "train_ids_in_validation_or_test": 0
+  },
+  "schema_audit": {
+    "top_level_fields": [
+      "destination",
+      "travellers",
+      "budget_per_person",
+      "indicative_budget_per_person",
+      "currency",
+      "departure_after",
+      "arrival_before",
+      "direct_flight",
+      "excluded_suppliers",
+      "profiles",
+      "origin",
+      "trip_type",
+      "departure_before",
+      "return_after",
+      "return_before"
+    ],
+    "gold_json_parse_failures": 0,
+    "top_level_schema_key_failures": 0,
+    "train_pydantic_validation_failures": 0
+  },
+  "train_profile": {
+    "category_counts": {
+      "voyageurs": 250,
+      "ambigu": 250,
+      "profils": 250,
+      "dates": 250,
+      "lieux_budgets": 250
+    },
+    "language_counts": {
+      "fr": 1056,
+      "en": 194
+    },
+    "expected_status_counts": {
+      "ready": 492,
+      "needs_clarification": 738,
+      "invalid": 20
+    },
+    "profile_entry_counts": {
+      "0": 1135,
+      "2": 95,
+      "3": 20
+    },
+    "field_null_counts": {
+      "travellers": 124,
+      "budget_per_person": 154,
+      "destination": 63,
+      "origin": 45,
+      "trip_type": 308
+    },
+    "direct_flight_counts": {
+      "any": 809,
+      "required": 226,
+      "preferred": 215
+    },
+    "currency_counts": {
+      "EUR": 1250
+    }
+  },
+  "corpus_serialization": {
+    "records": 1250,
+    "bytes": 1011050,
+    "proposed_corpus_sha256": "a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b",
+    "hash_scope": "SHA-256 of proposed canonical JSONL serialized in source train row order, including LF after each record; computed from inspected v0.2.1 source, not a committed corpus file"
+  },
+  "additional_source_artifacts": {
+    "train_no_policy.jsonl": {
+      "records": 915,
+      "sha256": "7e47867e90bd533c85ea8b9f6b4afc38c50d04577e324d3b110a428cc09de47e",
+      "use": "not selected; filtered training variant"
+    },
+    "validation_no_policy.jsonl": {
+      "records": 108,
+      "sha256": "e8398727c9b3824fd3c3e9ef206f514ad22f781ad41f171d8068d5f8e8ec3c45",
+      "use": "excluded; validation variant"
+    },
+    "eval_test_no_policy.jsonl": {
+      "records": 214,
+      "sha256": "a023de678784162ab8f80fb93c1b04c73d263329c986f84d14f5e0608713cc0e",
+      "use": "excluded; test evaluation subset"
+    },
+    "regression_real_failures.jsonl": {
+      "records": 9,
+      "sha256": "f54d1eb489b001cb138a9fecd246240f50d1782fadebd72dc082799c8410bf00",
+      "use": "excluded; freeze says never in training"
+    },
+    "regression_real_failures.messages.jsonl": {
+      "records": 9,
+      "sha256": "8686088db0885d6a1b1c06c66bcfb59f7593e12ae33ce1d622c962dba7c320ae",
+      "use": "excluded; prompt-format regression set"
+    },
+    "quality_report.json": {
+      "sha256": "008b682d7191c73869a483804d3086b39d439b96782c8b5ac4ccd12f33805245",
+      "use": "audit evidence"
+    },
+    "coverage_matrix.md": {
+      "sha256": "a232631fa555f6eaa7e9cc8e9ed7b725c5b098c4c3cbf0ce65a53269821387d3",
+      "use": "annotation coverage documentation"
+    },
+    "ANNOTATION_GUIDE.md": {
+      "sha256": "966eeb5e9701dc649e9bf882368975908d08af587b54aadd6ec8fd1fdc7487c4",
+      "use": "annotation guide; no retrieval content"
+    },
+    "POLICIES.md": {
+      "sha256": "02aa60436ea21c6e4d23f0152a1aa9ae1f1891bc4c905c46b921c077bb0bfb10",
+      "use": "annotation policy; no retrieval content"
+    }
+  }
+}
