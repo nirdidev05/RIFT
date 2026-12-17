@@ -1,61 +1,54 @@
-# RIFT — setup local du modèle CoalitionTravel
+# RIFT — configuration reproductible du modèle
 
-Ce dépôt prépare la comparaison de quatre conditions d’extraction sur le même modèle fine-tuné : A prompt-only, B dense retrieval, C hybrid BM25 + dense + RRF, D guarded retrieval. Les stratégies de retrieval ne sont pas implémentées dans cette phase. Les documents historiques et références déjà présents sont conservés sous references/.
+RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Les méthodes ne sont pas implémentées à ce stade.
 
-## État vérifié de l’artefact
+## Modèle épinglé
 
-Le modèle cible est Qwen2.5-7B-Instruct fine-tuné sur CoalitionTravel v0.2.1, export GGUF Q4_K_M. Nom Ollama attendu : qwen2.5-7b-coalition-s0. Taille : 4,683,073,632 octets. SHA-256 : 1731fe442315dbca7113323d66118961a28473dbfa3503060ea74d118a8d0805. Le manifeste détaillé est model/model_manifest.json. L’empreinte a été vérifiée sur le fichier local du checkout CoalitionTravel ; aucun artefact identique n’est inclus ici.
+GGUF Qwen2.5-7B-Instruct fine-tuné sur CoalitionTravel v0.2.1, Q4_K_M. Nom Ollama : qwen2.5-7b-coalition-s0. Taille 4,683,073,632 octets. SHA-256 1731fe442315dbca7113323d66118961a28473dbfa3503060ea74d118a8d0805. Le manifeste modèle est model/model_manifest.json.
 
-Aucun hébergement public de ce fichier exact n’a été trouvé. Le propriétaire du projet doit publier le GGUF sur un hôte approuvé et fournir une URL HTTPS stable avant qu’un nouveau membre puisse télécharger le modèle. GitHub Releases ne convient pas : chaque asset doit être inférieur à 2 GiB, tandis que ce fichier fait 4.68 GB ([limite officielle](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)). Le script refuse une URL vide et vérifie taille et SHA-256 avant l’enregistrement. Ne remplacez pas le fichier par l’adaptateur, le modèle de base ou un GGUF régénéré.
+Le fichier exact existe dans le checkout source CoalitionTravel, pas dans RIFT. Aucune URL publique portant ce fichier/hash n’a été confirmée. L’installation sur machine neuve est donc bloquée jusqu’à publication par le propriétaire d’une URL HTTPS stable. GitHub Releases ne convient pas, limite officielle par asset <2 GiB (https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), contre 4.68 GB pour ce GGUF.
+
+Le SHA-256 local vérifie les octets du GGUF. Le champ digest de Ollama /api/tags est le hash de l’identité enregistrée (manifest, layers et configuration) ; ce n’est pas le hash du fichier. Le script contrôle les deux. Le Modelfile emploie le chemin relatif du GGUF afin que le chemin propre à une machine n’entre pas dans la configuration générée.
 
 ## Prérequis
 
-- macOS ou Linux ; Python 3 ; Ollama CLI et service local ; environ 5 GB libres pour le GGUF (plus la mémoire requise par le runtime).
-- Pour reconstruire le Modelfile, Ollama 0.40.16 et le modèle qwen2.5:7b dont le digest est épinglé dans le manifeste. Le setup vérifie le tag et son template avant de créer le modèle fine-tuné.
+macOS ou Linux, Python 3, Ollama 0.40.16, service Ollama actif, espace disque suffisant. Le modèle source du template qwen2.5:7b doit avoir le digest indiqué au manifeste. Référence d’installation versionnée : https://github.com/ollama/ollama/releases/tag/v0.40.16.
 
-Installez Ollama depuis [ollama.com/download](https://ollama.com/download), démarrez le service et vérifiez `ollama --version`. La version de référence enregistrée est 0.40.16.
+## Checklist d’une machine propre
 
-## Installation
+1. Cloner : git clone https://github.com/nirdidev05/RIFT.git ; cd RIFT.
+2. Préparer la config : cp .env.example .env. Le code de setup charge .env automatiquement sans écraser les variables exportées.
+3. Installer/démarrer Ollama 0.40.16 ; vérifier ollama --version.
+4. Installer le modèle source de template : ollama pull qwen2.5:7b. Le setup vérifie son digest.
+5. Le propriétaire doit publier le GGUF exact et donner son URL HTTPS. Définir RIFT_GGUF_URL dans .env. **Actuellement bloqué : URL absente.**
+6. Lancer ./scripts/setup_model.sh. Il vérifie la taille/hash du GGUF, runtime/base/template, crée un Modelfile à chemin relatif, enregistre le nom canonique et contrôle le digest exact.
+7. Vérifier : python3 scripts/model_setup.py verify puis python3 scripts/model_setup.py smoke.
+8. Quand l’adaptateur CoalitionTravel sera intégré à RIFT, vérifier un appel d’extraction réel avec prompt v3 et schéma all-keys-required-v1. **Non disponible actuellement.**
 
-```sh
-git clone https://github.com/nirdidev05/RIFT.git
-cd RIFT
-cp .env.example .env
-# Après publication du modèle, mettre l’URL HTTPS fournie par le propriétaire dans .env
-set -a
-. ./.env
-set +a
-ollama pull qwen2.5:7b
-./scripts/setup_model.sh
-```
+### Statut connu
 
-À ce jour, la commande de setup s’arrêtera tant que `RIFT_GGUF_URL` n’aura pas une vraie URL. Ne mettez pas d’URL supposée. La copie locale CoalitionTravel peut être vérifiée manuellement avec `python3 scripts/model_setup.py verify` après l’avoir placée sous `models/coalition_seed0_ds021/model-Q4_K_M.gguf`.
+| Étape | Statut |
+|---|---|
+| Clone du dépôt | Testé |
+| Installation Ollama 0.40.16 | Non testée ici : Ollama CLI absent |
+| Téléchargement depuis un hôte d’équipe | Bloqué : aucun hôte/URL confirmé |
+| Taille et SHA-256 du GGUF local source | Testés, concordants |
+| Rejet de checksum invalide/fichier manquant | Tests unitaires exécutés |
+| Enregistrement et digest Ollama réel | Non testés : Ollama absent |
+| Inférence smoke réelle | Non testée : Ollama absent |
+| Connexion à l’application | Bloquée : adaptateur application absent de RIFT |
 
-Le script télécharge seulement si aucune copie locale n’existe. Il refuse un fichier de taille ou d’empreinte incorrecte, copie le template Ollama seulement s’il correspond au SHA-256 gelé, crée le modèle canonique, vérifie le digest du modèle enregistré et lance une inférence smoke JSON sans fallback.
+## Configuration gelée
 
-## Configuration et contrat d’inférence
+Les clés .env reconnues sont OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_TIMEOUT_SECONDS, OLLAMA_SEED et RIFT_GGUF_URL. Chaque commande Python lit .env. Le nom modèle alternatif est refusé.
 
-Copiez `.env.example` vers `.env` ; ce dernier est ignoré par Git. `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS` et `OLLAMA_SEED` reprennent les noms de configuration CoalitionTravel. Les appels d’extraction de référence utilisent `/api/chat`, le prompt `travel-request-extraction-v3`, le schéma de transport `all-keys-required-v1`, température 0, seed 0 et stream désactivé. Les conditions A/B/C/D doivent conserver ces valeurs et ne changer que leur contexte de retrieval ou leur contrôle explicitement prévu. Le modèle absent ou un digest différent doit faire échouer le contrôle ; aucun autre modèle ne doit être choisi silencieusement.
+Contrat CoalitionTravel : endpoint /api/chat, prompt travel-request-extraction-v3, system prompt SHA-256 c0754028…7bde126d, transport schema all-keys-required-v1, temperature 0, seed 0, repeat_penalty 1.05, top_k 20, top_p 0.8, stream false. Le smoke transmet chaque paramètre runtime; le Modelfile vérifie les sampling defaults. Aucun fallback n’est permis.
 
-Après setup, vérifiez `ollama list` et `python3 scripts/model_setup.py smoke`. Cela teste l’API Ollama et l’identité enregistrée. RIFT ne contient pas encore l’adaptateur applicatif CoalitionTravel : ce smoke test ne remplace donc pas un test de l’application intégrée.
+## Fichiers et tests
 
-## Fichiers ajoutés
+model/model_manifest.json fixe l’identité et les paramètres. scripts/model_setup.py charge .env, valide les URLs, télécharge et vérifie le poids, génère le Modelfile, enregistre et lance le smoke. scripts/setup_model.sh lance la procédure macOS/Linux. tests/test_model_setup.py contient des tests unitaires avec Ollama simulé; tests/integration/test_ollama_live.py est un vrai test local sans mock, désactivé sans RIFT_RUN_OLLAMA_INTEGRATION=1.
 
-- `model/model_manifest.json` : identité du GGUF, fine-tuning, hashes, digest Ollama, modèle source du template et contrat d’inférence.
-- `model/README.md` : provenance de l’artefact et blocage d’hébergement.
-- `scripts/model_setup.py` : téléchargement contrôlé, vérification, génération du Modelfile, enregistrement et smoke test.
-- `scripts/setup_model.sh` : séquence macOS/Linux pour initialiser le modèle.
-- `tests/test_model_setup.py` : tests de vérification du hash, de taille et de fichier manquant.
-- `.env.example` : réglages non secrets ; `.gitignore` exclut poids, bases locales, sorties et `.env`.
+Tests unitaires : python3 -m unittest discover -s tests.
+Test Ollama réel, uniquement sur une machine préparée : RIFT_RUN_OLLAMA_INTEGRATION=1 python3 -m unittest discover -s tests/integration.
 
-## Problèmes courants
-
-- **Aucune URL configurée :** attendre que le propriétaire publie le GGUF exact, puis définir `RIFT_GGUF_URL`.
-- **Échec de checksum :** arrêter ; ne pas enregistrer le fichier. Demander au propriétaire de vérifier l’upload et le hash.
-- **Ollama inaccessible :** démarrer le service et vérifier `OLLAMA_BASE_URL`.
-- **Version/digest/template différent :** ne pas poursuivre l’expérience ; aligner Ollama et le modèle source sur les valeurs du manifeste.
-- **Modèle fine-tuné absent :** pas de fallback. Refaire le setup et confirmer le digest attendu.
-
-## Validation de ce dépôt
-
-Les tests unitaires locaux peuvent être lancés avec `python3 -m unittest discover -s tests`. L’inférence réelle nécessite Ollama, la version de référence et le GGUF hébergé. Tant que l’URL de distribution n’existe pas, l’installation complète sur une machine neuve reste bloquée par l’action propriétaire décrite plus haut.
+Ne pas prétendre qu’une inférence ou une connexion application a réussi sans exécution réelle.

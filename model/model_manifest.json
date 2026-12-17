@@ -15,7 +15,14 @@
     "template_source": "qwen2.5:7b",
     "template_source_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
   },
-  "fine_tuning": {"dataset_version": "0.2.1", "seed": 0, "epochs": 3, "lora_rank": 16, "lora_alpha": 32, "lora_dropout": 0.05},
+  "fine_tuning": {
+    "dataset_version": "0.2.1",
+    "seed": 0,
+    "epochs": 3,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05
+  },
   "quantization": "Q4_K_M",
   "architecture": "qwen2",
   "ollama": {
@@ -23,7 +30,16 @@
     "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
     "blob_sha256": "1731fe442315dbca7113323d66118961a28473dbfa3503060ea74d118a8d0805",
     "template_sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
-    "generation": {"temperature": 0.0, "seed": 0, "stream": false, "repeat_penalty": 1.05, "top_k": 20, "top_p": 0.8}
+    "digest_semantics": "SHA-256 of Ollama registered model manifest (layers/config); independently verify artifact.sha256 for GGUF bytes.",
+    "registration_from": "relative GGUF filename; Modelfile stored beside artifact",
+    "generation": {
+      "temperature": 0,
+      "seed": 0,
+      "stream": false,
+      "repeat_penalty": 1.05,
+      "top_k": 20,
+      "top_p": 0.8
+    }
   },
   "application_contract": {
     "prompt_version": "travel-request-extraction-v3",
