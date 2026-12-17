@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "coalition_seed0_ds021",
+  "ollama_name": "qwen2.5-7b-coalition-s0",
+  "artifact": {
+    "filename": "model-Q4_K_M.gguf",
+    "bytes": 4683073632,
+    "sha256": "1731fe442315dbca7113323d66118961a28473dbfa3503060ea74d118a8d0805",
+    "distribution_url": null,
+    "distribution_status": "not hosted; owner must publish this exact artifact"
+  },
+  "base_model": {
+    "name": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": null,
+    "template_source": "qwen2.5:7b",
+    "template_source_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+  },
+  "fine_tuning": {"dataset_version": "0.2.1", "seed": 0, "epochs": 3, "lora_rank": 16, "lora_alpha": 32, "lora_dropout": 0.05},
+  "quantization": "Q4_K_M",
+  "architecture": "qwen2",
+  "ollama": {
+    "version": "0.40.16",
+    "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+    "blob_sha256": "1731fe442315dbca7113323d66118961a28473dbfa3503060ea74d118a8d0805",
+    "template_sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+    "generation": {"temperature": 0.0, "seed": 0, "stream": false, "repeat_penalty": 1.05, "top_k": 20, "top_p": 0.8}
+  },
+  "application_contract": {
+    "prompt_version": "travel-request-extraction-v3",
+    "system_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d",
+    "transport_schema_version": "all-keys-required-v1"
+  },
+  "provenance": {
+    "local_source_filename": "model-Q4_K_M 1.gguf",
+    "source_freeze_file_sha256": "75abcaa9df238631c6a58ab4b02598dd9403ec3486758d76c5a901dba2a8fe24"
+  }
+}

@@ -1,0 +1,17 @@
+# Local configuration and credentials
+.env
+# Downloaded model artifacts
+models/
+*.gguf
+*.safetensors
+*.pt
+*.bin
+# Local indexes and generated outputs
+var/
+*.sqlite
+*.sqlite3
+*.db
+outputs/
+runs/
+__pycache__/
+.pytest_cache/
