@@ -1,0 +1,357 @@
+{
+  "$defs": {
+    "TravelerProfileDraft": {
+      "additionalProperties": false,
+      "description": "One explicitly stated group of travelers sharing negotiation constraints.",
+      "properties": {
+        "profile_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "traveller_count": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Traveller Count",
+          "type": "integer"
+        },
+        "budget_per_person": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Per Person"
+        },
+        "departure_after": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Departure After"
+        },
+        "arrival_before": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arrival Before"
+        },
+        "direct_flight": {
+          "anyOf": [
+            {
+              "enum": [
+                "required",
+                "preferred",
+                "any"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direct Flight"
+        },
+        "excluded_suppliers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excluded Suppliers"
+        },
+        "departure_before": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Departure Before"
+        },
+        "return_after": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return After"
+        },
+        "return_before": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Before"
+        }
+      },
+      "required": [
+        "profile_id",
+        "traveller_count",
+        "budget_per_person",
+        "departure_after",
+        "arrival_before",
+        "direct_flight",
+        "excluded_suppliers",
+        "departure_before",
+        "return_after",
+        "return_before"
+      ],
+      "title": "TravelerProfileDraft",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Untrusted candidate facts extracted from one traveler request.",
+  "properties": {
+    "destination": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "minLength": 2,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Destination"
+    },
+    "travellers": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Travellers"
+    },
+    "budget_per_person": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Per Person"
+    },
+    "indicative_budget_per_person": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Indicative Budget Per Person"
+    },
+    "currency": {
+      "const": "EUR",
+      "default": "EUR",
+      "title": "Currency",
+      "type": "string"
+    },
+    "departure_after": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Departure After"
+    },
+    "arrival_before": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Arrival Before"
+    },
+    "direct_flight": {
+      "default": "any",
+      "enum": [
+        "required",
+        "preferred",
+        "any"
+      ],
+      "title": "Direct Flight",
+      "type": "string"
+    },
+    "excluded_suppliers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excluded Suppliers",
+      "type": "array"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/TravelerProfileDraft"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "minLength": 2,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Origin"
+    },
+    "trip_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "one_way",
+            "round_trip"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trip Type"
+    },
+    "departure_before": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Departure Before"
+    },
+    "return_after": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return After"
+    },
+    "return_before": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return Before"
+    }
+  },
+  "title": "TravelRequestDraft",
+  "type": "object",
+  "required": [
+    "destination",
+    "travellers",
+    "budget_per_person",
+    "indicative_budget_per_person",
+    "currency",
+    "departure_after",
+    "arrival_before",
+    "direct_flight",
+    "excluded_suppliers",
+    "profiles",
+    "origin",
+    "trip_type",
+    "departure_before",
+    "return_after",
+    "return_before"
+  ]
+}

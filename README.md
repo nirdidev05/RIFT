@@ -23,20 +23,20 @@ macOS ou Linux, Python 3, Ollama 0.40.16, service Ollama actif, espace disque su
 5. Le propriétaire doit publier le GGUF exact et donner son URL HTTPS. Définir RIFT_GGUF_URL dans .env. **Actuellement bloqué : URL absente.**
 6. Lancer ./scripts/setup_model.sh. Il vérifie la taille/hash du GGUF, runtime/base/template, crée un Modelfile à chemin relatif, enregistre le nom canonique et contrôle le digest exact.
 7. Vérifier : python3 scripts/model_setup.py verify puis python3 scripts/model_setup.py smoke.
-8. Quand l’adaptateur CoalitionTravel sera intégré à RIFT, vérifier un appel d’extraction réel avec prompt v3 et schéma all-keys-required-v1. **Non disponible actuellement.**
+8. L’adaptateur partagé est disponible dans `scripts/experiment_adapter.py`. Vérifier une inférence réelle avec `RIFT_RUN_EXPERIMENT_LIVE=1 python3 -m unittest discover -s tests/integration` sur une machine où le modèle gelé est enregistré.
 
 ### Statut connu
 
 | Étape | Statut |
 |---|---|
 | Clone du dépôt | Testé |
-| Installation Ollama 0.40.16 | Non testée ici : Ollama CLI absent |
+| Installation Ollama 0.40.16 | Client 0.40.16 présent ; serveur local non démarré ici |
 | Téléchargement depuis un hôte d’équipe | Bloqué : aucun hôte/URL confirmé |
 | Taille et SHA-256 du GGUF local source | Testés, concordants |
 | Rejet de checksum invalide/fichier manquant | Tests unitaires exécutés |
-| Enregistrement et digest Ollama réel | Non testés : Ollama absent |
-| Inférence smoke réelle | Non testée : Ollama absent |
-| Connexion à l’application | Bloquée : adaptateur application absent de RIFT |
+| Enregistrement et digest Ollama réel | Non testés : serveur local non démarré |
+| Inférence smoke réelle | Non testée : serveur local non démarré et modèle non vérifié |
+| Adaptateur expérimental | Implémenté et testé avec Ollama simulé ; inférence réelle non vérifiée ici |
 
 ## Configuration gelée
 
@@ -46,10 +46,10 @@ Contrat CoalitionTravel : endpoint /api/chat, prompt travel-request-extraction-v
 
 ## Fichiers et tests
 
-model/model_manifest.json fixe l’identité et les paramètres. scripts/model_setup.py charge .env, valide les URLs, télécharge et vérifie le poids, génère le Modelfile, enregistre et lance le smoke. scripts/setup_model.sh lance la procédure macOS/Linux. tests/test_model_setup.py contient des tests unitaires avec Ollama simulé; tests/integration/test_ollama_live.py est un vrai test local sans mock, désactivé sans RIFT_RUN_OLLAMA_INTEGRATION=1.
+model/model_manifest.json fixe l’identité et les paramètres. scripts/model_setup.py charge .env, valide les URLs, télécharge et vérifie le poids, génère le Modelfile, enregistre et lance le smoke. scripts/setup_model.sh lance la procédure macOS/Linux. scripts/experiment_adapter.py fournit l’appel partagé A–D et la trace JSONL. Les tests unitaires simulent Ollama; tests/integration/test_experiment_adapter_live.py appelle le modèle local sans mock et reste désactivé sans RIFT_RUN_EXPERIMENT_LIVE=1.
 
 Tests unitaires : python3 -m unittest discover -s tests.
-Test Ollama réel, uniquement sur une machine préparée : RIFT_RUN_OLLAMA_INTEGRATION=1 python3 -m unittest discover -s tests/integration.
+Test du modèle et de l’adaptateur, uniquement sur une machine préparée : RIFT_RUN_OLLAMA_INTEGRATION=1 RIFT_RUN_EXPERIMENT_LIVE=1 python3 -m unittest discover -s tests/integration.
 
 Ne pas prétendre qu’une inférence ou une connexion application a réussi sans exécution réelle.
 
