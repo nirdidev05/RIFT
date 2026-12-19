@@ -10,6 +10,7 @@ Statuts par champ non nul et non par défaut :
   unverified  : aucun contrôle déterministe possible (voyageurs, profils, dates relatives...) ;
   unsupported : valeur absente de la demande -> champ remis à « inconnu » + clarification.
 Limite : `unverified` n'est PAS une preuve. À rapporter séparément (couverture des preuves)."""
+import json
 import math
 import re
 import unicodedata
@@ -256,3 +257,37 @@ def validate(draft, request, examples):
             rejected[field] = reason
     return {"accepted": accepted, "clarify": clarify, "rejected": rejected,
             "evidence": evidence, "unverified": unverified}
+
+
+# --- comparaison brut / gardé et invariant (contrat de sortie de D) ------------------------
+
+def _canon(value):
+    """Forme canonique stricte : distingue 250 de 250.0, null de [], True de 1."""
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def changed_fields(raw, guarded):
+    """Champs dont la valeur diffère strictement entre la sortie brute et la sortie gardée."""
+    keys = list(dict.fromkeys(list(raw) + list(guarded)))
+    return [k for k in keys if k not in raw or k not in guarded or _canon(raw[k]) != _canon(guarded[k])]
+
+
+def check_invariant(raw, guarded, rejected):
+    """Invariant : guarded_output ne diffère de raw_output que sur les champs rejetés par le Guard.
+    Retourne la liste des violations (vide si l'invariant tient)."""
+    violations = []
+    if set(raw) != set(guarded):
+        violations.append("key set differs between raw_output and guarded_output")
+    changed = set(changed_fields(raw, guarded))
+    violations += [f"{f}: changed without being rejected" for f in sorted(changed - set(rejected))]
+    violations += [f"{f}: rejected but unchanged" for f in sorted(set(rejected) - changed)]
+    return violations
+
+
+def classify_changes(raw, guarded, gold):
+    """Diagnostic de l'effet du Guard par champ modifié, contre la référence :
+    false_rejection = la valeur brute était déjà correcte (sur-abstention) ;
+    true_rejection  = la valeur brute était différente de la référence.
+    Ne remplace pas l'évaluateur officiel (comparaison stricte ici)."""
+    return {f: ("false_rejection" if f in gold and _canon(raw.get(f)) == _canon(gold[f])
+                else "true_rejection") for f in changed_fields(raw, guarded)}
