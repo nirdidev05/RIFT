@@ -164,6 +164,127 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(summary["latency"]["dense"]["p50_ms"], 10.0)
 
 
+def make_manifest(**overrides):
+    values = dict(
+        experiment_id="exp-1", split="validation", dataset_sha256="d" * 64, git_commit="c" * 40,
+        model_digest="m" * 64, parameters={"generation": {"seed": 0}, "pipeline": {"k": 60}},
+        retrieval_only=False,
+    )
+    values.update(overrides)
+    return runner.build_run_manifest(**values)
+
+
+class RunManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name) / "run"
+
+    def start(self, **overrides):
+        runner.prepare_run_manifest(self.directory, make_manifest(**overrides), resume=False)
+
+    def test_new_run_writes_a_complete_manifest(self):
+        self.start()
+        stored = json.loads((self.directory / runner.RUN_MANIFEST_NAME).read_text(encoding="utf-8"))
+        for name in runner.MANIFEST_IDENTITY_FIELDS:
+            self.assertIn(name, stored)
+        self.assertEqual(stored["split"], "validation")
+        self.assertEqual(stored["model_digest"], "m" * 64)
+        self.assertEqual(stored["parameters_sha256"], runner.parameters_hash(stored["parameters"]))
+        self.assertEqual([p.name for p in self.directory.iterdir()], [runner.RUN_MANIFEST_NAME])  # no temp file
+
+    def test_valid_resume_is_accepted_and_leaves_the_manifest_untouched(self):
+        self.start()
+        path = self.directory / runner.RUN_MANIFEST_NAME
+        before = path.read_bytes()
+        runner.prepare_run_manifest(self.directory, make_manifest(), resume=True)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_resume_without_manifest_is_refused(self):
+        self.directory.mkdir(parents=True)
+        (self.directory / "results.jsonl").write_text('{"id": "val-0001"}\n', encoding="utf-8")
+        with self.assertRaisesRegex(runner.RunnerError, "manifest|missing"):
+            runner.prepare_run_manifest(self.directory, make_manifest(), resume=True)
+
+    def test_resume_is_refused_on_every_divergence(self):
+        self.start()
+        cases = {
+            "split": dict(split="test"),
+            "dataset": dict(dataset_sha256="e" * 64),
+            "commit": dict(git_commit="f" * 40),
+            "model digest": dict(model_digest="n" * 64),
+            "parameters": dict(parameters={"generation": {"seed": 1}, "pipeline": {"k": 60}}),
+            "experiment id": dict(experiment_id="exp-2"),
+            "retrieval only": dict(retrieval_only=True, model_digest=None),
+        }
+        for label, overrides in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(runner.RunnerError, "cannot resume"):
+                    runner.prepare_run_manifest(self.directory, make_manifest(**overrides), resume=True)
+
+    def test_corrupt_manifest_is_refused(self):
+        self.start()
+        (self.directory / runner.RUN_MANIFEST_NAME).write_text("{not json", encoding="utf-8")
+        with self.assertRaisesRegex(runner.RunnerError, "unreadable"):
+            runner.prepare_run_manifest(self.directory, make_manifest(), resume=True)
+
+    def test_new_run_never_overwrites_an_existing_run(self):
+        self.start()
+        before = (self.directory / runner.RUN_MANIFEST_NAME).read_bytes()
+        with self.assertRaisesRegex(runner.RunnerError, "already holds a run"):
+            self.start(experiment_id="exp-2")
+        self.assertEqual((self.directory / runner.RUN_MANIFEST_NAME).read_bytes(), before)
+        other = Path(self.temp.name) / "legacy"
+        other.mkdir()
+        (other / "results.jsonl").write_text("", encoding="utf-8")  # results without manifest
+        with self.assertRaisesRegex(runner.RunnerError, "already holds a run"):
+            runner.prepare_run_manifest(other, make_manifest(), resume=False)
+
+    def test_manifest_requires_a_known_commit(self):
+        with self.assertRaisesRegex(runner.RunnerError, "commit"):
+            make_manifest(git_commit=None)
+
+    def test_atomic_write_leaves_the_old_file_if_the_replace_fails(self):
+        target = Path(self.temp.name) / "m.json"
+        runner.write_json_atomic(target, {"v": 1})
+        with unittest.mock.patch.object(runner.os, "replace", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                runner.write_json_atomic(target, {"v": 2})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"v": 1})
+        self.assertEqual([p.name for p in Path(self.temp.name).iterdir() if p.name != "run"], ["m.json"])
+
+    def test_parameters_hash_depends_on_content_not_on_key_order(self):
+        self.assertEqual(runner.parameters_hash({"a": 1, "b": 2}), runner.parameters_hash({"b": 2, "a": 1}))
+        self.assertNotEqual(runner.parameters_hash({"a": 1}), runner.parameters_hash({"a": 2}))
+
+    def test_experimental_parameters_cover_generation_prompt_schema_and_pipeline_without_runtime(self):
+        pipeline = SimpleNamespace(static_description=lambda: {"rrf": {"k": 60}, "runtime": {"python": "3.14"}})
+        parameters = runner.experimental_parameters(pipeline)
+        self.assertEqual(parameters["generation"]["seed"], 0)
+        self.assertEqual(parameters["pipeline"], {"rrf": {"k": 60}})
+        for key in ("model_name", "prompt_version", "system_prompt_sha256", "output_schema_sha256"):
+            self.assertTrue(parameters[key])
+
+    def test_model_digest_comes_from_the_verified_runtime_and_is_never_invented(self):
+        from scripts import model_setup
+
+        with unittest.mock.patch.object(model_setup, "check_runtime", return_value="ollama"), \
+                unittest.mock.patch.object(model_setup, "verify_registered_model", return_value={"digest": "abc"}):
+            self.assertEqual(runner.verified_model_digest(), "abc")
+        with unittest.mock.patch.object(model_setup, "check_runtime", return_value="ollama"), \
+                unittest.mock.patch.object(model_setup, "verify_registered_model", return_value={}):
+            with self.assertRaisesRegex(runner.RunnerError, "digest"):
+                runner.verified_model_digest()
+        with unittest.mock.patch.object(model_setup, "check_runtime", side_effect=model_setup.SetupError("down")):
+            with self.assertRaisesRegex(runner.RunnerError, "cannot verify"):
+                runner.verified_model_digest()
+
+
+class JsonValidStatusTests(unittest.TestCase):
+    def test_only_ok_and_schema_invalid_produce_valid_json(self):
+        self.assertEqual(runner.JSON_PRODUCING_STATUSES, {"ok", "schema_invalid"})
+
+
 @unittest.skipUnless(SOURCE_ROOT, "set RIFT_COALITIONTRAVEL_ROOT to the CoalitionTravel checkout")
 class ScoringTests(unittest.TestCase):
     @classmethod
@@ -206,6 +327,26 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(metrics["errors"][0]["error"], "adapter_provider_error")
         self.assertEqual(metrics["field_exact_match"]["destination"] <= 4 / 6 + 1e-9, True)
         self.assertEqual(sum(metrics["status_confusion_matrix"][s]["extraction_error"] for s in ("invalid", "needs_clarification", "ready")), 1)
+
+    def test_json_valid_rate_counts_only_statuses_that_produced_json(self):
+        statuses = ["ok", "schema_invalid", "provider_error", "model_unavailable", "invalid_json", "bad_response",
+                    None, "brand_new_status"]
+        records = [{**self.records[0], "id": f"val-x{i}"} for i in range(len(statuses))]
+        rows = {}
+        for record, status in zip(records, statuses):
+            rows[record["id"]] = {
+                "id": record["id"], "error": None if status in ("ok", "schema_invalid") else f"adapter_{status}",
+                "adapter_status": status, "schema_valid": status == "ok",
+                "parsed_output": dict(record["expected"]) if status in ("ok", "schema_invalid") else None,
+            }
+        metrics = runner.score_rows(records, rows, self.ct)
+        self.assertEqual(metrics["json_valid_rate"], 2 / len(statuses))
+        self.assertEqual(metrics["schema_valid_rate"], 1 / len(statuses))  # unchanged definition
+        for status in statuses[2:]:
+            single = [{**self.records[0], "id": "val-s"}]
+            row = {"val-s": {"id": "val-s", "error": "x", "adapter_status": status, "schema_valid": False,
+                             "parsed_output": None}}
+            self.assertEqual(runner.score_rows(single, row, self.ct)["json_valid_rate"], 0.0, status)
 
     def test_invented_values_are_measured_where_the_reference_is_null(self):
         everything = runner.load_eval_records(Path(SOURCE_ROOT), "validation")[0]

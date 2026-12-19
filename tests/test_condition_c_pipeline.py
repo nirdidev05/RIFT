@@ -355,6 +355,34 @@ class ErrorTests(PipelineBase):
         self.assertEqual(dense.queries, [])
 
 
+class QueryLengthTests(PipelineBase):
+    def test_too_long_query_is_rejected_before_any_component_runs(self):
+        from scripts import experiment_adapter
+
+        dense = FakeDense(("train-0001",), self.log)
+        self.build(dense=dense)
+        too_long = "a" * (experiment_adapter.MAX_QUERY_CHARS + 1)
+        with self.assertRaises(experiment_adapter.ExperimentInputError) as caught:
+            self.pipeline.run(too_long, experiment_id="e", query_id="q", reference_date="2026-12-18")
+        # same exception type and message as the adapter itself
+        with self.assertRaises(experiment_adapter.ExperimentInputError) as adapter_error:
+            experiment_adapter._validate_call_inputs("e", "C", "q", too_long, "2026-12-18", None)
+        self.assertEqual(str(caught.exception), str(adapter_error.exception))
+        self.assertEqual(self.log, [])  # no dense, bm25-side effect, gold read or adapter call
+        self.assertEqual(dense.queries, [])
+        self.assertEqual(self.spy.requested, [])
+        self.assertEqual(self.adapter.calls if hasattr(self.adapter, "calls") else [], [])
+        self.assertEqual(list(Path(self.temp.name).iterdir()), [])  # not a pipeline failure: no trace
+
+    def test_query_at_the_limit_is_accepted(self):
+        from scripts import experiment_adapter
+
+        self.build()
+        at_limit = "a" * experiment_adapter.MAX_QUERY_CHARS
+        result = self.pipeline.run(at_limit, experiment_id="e", query_id="q", reference_date="2026-12-18")
+        self.assertEqual(result.adapter_trace.status, "ok")
+
+
 class HighLevelApiTests(PipelineBase):
     def test_run_condition_c_uses_the_given_pipeline(self):
         self.build()

@@ -46,6 +46,11 @@ EVAL_FILES = {"validation": "eval_validation.jsonl", "test": "eval_test.jsonl"}
 EXPECTED_RECORDS = {"validation": 150, "test": 300}
 ENV_SOURCE_ROOT = "RIFT_COALITIONTRAVEL_ROOT"
 COMPONENTS = ("dense", "bm25", "fusion", "packing", "adapter", "total")
+# Adapter statuses that imply a model answer that parsed as JSON (``schema_invalid`` is parsed JSON that
+# breaks the schema). Anything else, including unknown statuses and None, did not produce valid JSON.
+JSON_PRODUCING_STATUSES = frozenset({"ok", "schema_invalid"})
+RUN_MANIFEST_NAME = "run_manifest.json"
+RUN_MANIFEST_VERSION = 1
 
 
 class RunnerError(RuntimeError):
@@ -190,6 +195,114 @@ def read_rows(path: Path) -> dict[str, dict[str, Any]]:
     return rows
 
 
+def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
+    """Write ``payload`` so that readers see either the old file or the complete new one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with temporary.open("w", encoding="utf-8") as stream:
+            stream.write(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
+def experimental_parameters(pipeline) -> dict[str, Any]:
+    """Frozen experimental configuration: generation, prompt, schema and the static pipeline description.
+
+    The machine-dependent ``runtime`` block (interpreter, library versions) is not part of it.
+    """
+    from scripts import experiment_adapter, model_setup
+
+    description = {key: value for key, value in pipeline.static_description().items() if key != "runtime"}
+    schema = json.dumps(experiment_adapter.OUTPUT_SCHEMA, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return {
+        "model_name": model_setup.MANIFEST["ollama_name"],
+        "generation": model_setup.MANIFEST["ollama"]["generation"],
+        "prompt_version": experiment_adapter.PROMPT_VERSION,
+        "system_prompt_sha256": experiment_adapter.SYSTEM_PROMPT_SHA256,
+        "output_schema_sha256": hashlib.sha256(schema.encode("utf-8")).hexdigest(),
+        "pipeline": description,
+    }
+
+
+def parameters_hash(parameters: dict[str, Any]) -> str:
+    canonical = json.dumps(parameters, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def verified_model_digest() -> str:
+    """Digest of the model as verified by the same runtime checks the adapter performs (never assumed)."""
+    from scripts import model_setup
+
+    try:
+        model_setup.check_runtime()
+        digest = model_setup.verify_registered_model().get("digest")
+    except model_setup.SetupError as exc:
+        raise RunnerError(f"cannot verify the Ollama runtime and model identity: {exc}") from exc
+    if not isinstance(digest, str) or not digest:
+        raise RunnerError("Ollama did not report a digest for the registered model")
+    return digest
+
+
+def build_run_manifest(
+    *, experiment_id: str, split: str, dataset_sha256: str, git_commit: str | None,
+    model_digest: str | None, parameters: dict[str, Any], retrieval_only: bool,
+) -> dict[str, Any]:
+    if not git_commit:
+        raise RunnerError("the Git commit cannot be determined; the run could not be identified")
+    return {
+        "manifest_version": RUN_MANIFEST_VERSION,
+        "experiment_id": experiment_id,
+        "condition": "C",
+        "split": split,
+        "dataset_sha256": dataset_sha256,
+        "git_commit": git_commit,
+        "model_digest": model_digest,
+        "retrieval_only": retrieval_only,
+        "parameters_sha256": parameters_hash(parameters),
+        "parameters": parameters,
+    }
+
+
+MANIFEST_IDENTITY_FIELDS = (
+    "manifest_version", "experiment_id", "condition", "split", "dataset_sha256", "git_commit",
+    "model_digest", "retrieval_only", "parameters_sha256",
+)
+
+
+def prepare_run_manifest(output_dir: Path, expected: dict[str, Any], *, resume: bool) -> None:
+    """Write the manifest of a new run, or check it before a resume. Never merge two configurations."""
+    path = Path(output_dir) / RUN_MANIFEST_NAME
+    results = Path(output_dir) / "results.jsonl"
+    if not resume:
+        if path.exists() or results.exists():
+            raise RunnerError(
+                f"{output_dir} already holds a run ({path.name} or results.jsonl); "
+                "use --resume or another --output-dir"
+            )
+        write_json_atomic(path, expected)
+        return
+    if not path.is_file():
+        raise RunnerError(f"cannot resume: {path} is missing, the identity of the existing results is unknown")
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RunnerError(f"cannot resume: {path} is unreadable: {exc}") from exc
+    if not isinstance(found, dict):
+        raise RunnerError(f"cannot resume: {path} is not a JSON object")
+    differences = [
+        f"{name}: stored {found.get(name)!r}, requested {expected.get(name)!r}"
+        for name in MANIFEST_IDENTITY_FIELDS
+        if found.get(name) != expected.get(name)
+    ]
+    if differences:
+        raise RunnerError("cannot resume, the run differs from the stored manifest: " + "; ".join(differences))
+
+
 def run_queries(pipeline, records, *, experiment_id: str, results_path: Path, resume: bool, log=print):
     from scripts.condition_c_pipeline import ConditionCError
 
@@ -329,8 +442,7 @@ def score_rows(records, rows: dict[str, dict[str, Any]], ct: SimpleNamespace) ->
             "successful_calls": successful,
             "failed_calls": count - successful,
             "json_valid_rate": sum(
-                (rows[r["id"]].get("adapter_status") not in (None, "invalid_json", "bad_response"))
-                for r in records
+                rows[r["id"]].get("adapter_status") in JSON_PRODUCING_STATUSES for r in records
             )
             / count,
             "schema_valid_rate": sum(bool(rows[r["id"]].get("schema_valid")) for r in records) / count,
@@ -443,6 +555,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             adapter=adapter,
             trace_dir=output_dir / "retrieval_traces",
         )
+        git = git_state(ROOT)
+        manifest = build_run_manifest(
+            experiment_id=experiment_id, split=args.split, dataset_sha256=dataset_info["sha256"],
+            git_commit=git["commit"],
+            model_digest=None if args.retrieval_only else verified_model_digest(),
+            parameters=experimental_parameters(pipeline), retrieval_only=args.retrieval_only,
+        )
+        prepare_run_manifest(output_dir, manifest, resume=args.resume)
         started = time.perf_counter()
         rows = run_queries(
             pipeline, selected, experiment_id=experiment_id,
@@ -456,7 +576,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "queries_run": len(selected),
             "complete": not partial,
             "retrieval_only": args.retrieval_only,
-            "git": git_state(ROOT),
+            "git": git,
             "pipeline": pipeline.static_description(),
             "finished_utc": datetime.now(timezone.utc).isoformat(),
             "wall_seconds": round(time.perf_counter() - started, 3),

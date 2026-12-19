@@ -198,6 +198,11 @@ class ConditionCPipeline:
                 raise ValueError(f"{name} must be a non-empty string")
         if not isinstance(query_text, str) or not query_text.strip():
             raise ValueError("query_text must not be blank")
+        if len(query_text) > experiment_adapter.MAX_QUERY_CHARS:
+            # Same limit, exception type and message as the adapter, but raised before any retrieval.
+            raise experiment_adapter.ExperimentInputError(
+                f"query_text exceeds {experiment_adapter.MAX_QUERY_CHARS} characters"
+            )
         reference = experiment_adapter._reference_date(reference_date)
 
         trace: dict[str, Any] = {
