@@ -1,6 +1,6 @@
 # RIFT — configuration reproductible du modèle
 
-RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Les méthodes ne sont pas implémentées à ce stade.
+RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Le composant Dense partagé B/C est implémenté; BM25, RRF, le packing et les pipelines complets des bras restent séparés et non implémentés.
 
 ## Modèle épinglé
 
@@ -70,3 +70,40 @@ RIFT_COALITIONTRAVEL_ROOT=/path/to/technique-ia-tp python3 -m unittest discover 
 ```
 
 Validation and test are evaluation-query splits only; the builder never places their records in the retrieval corpus.
+
+## Shared Dense retriever (B/C)
+
+`scripts/dense_retriever.py` is the single exact Dense implementation for both B and C. Both conditions should construct it through `load_shared_dense_retriever()` and call `retrieve(query_text)`; it has no condition flag or condition-specific preprocessing. It verifies the frozen 1,250-record corpus SHA-256, exposes only `example_id` and `query_text` to retrieval, then computes and retains passage embeddings once for reuse. Gold JSON is skipped by the corpus parser and is not part of a result. The caller may resolve gold values only after the returned ranked order is frozen, then pass the selected demonstrations to the shared adapter.
+
+The encoder uses `intfloat/multilingual-e5-base` at revision `d128750597153bb5987e10b1c3493a34e5a4502a`, with `query: ` for incoming requests and `passage: ` for corpus requests. It uses the pinned fast tokenizer, special tokens, no truncation, a strict 512-token check, CPU/FP32 inference, attention-mask-aware mean pooling, L2 normalization and 768-dimensional vectors. Search is exact float32 dot product over normalized vectors (cosine), Top 20, score descending, with exact score ties ordered by `example_id` ascending. The model and corpus embeddings are loaded once per retriever instance and kept in memory; no vector database or index file is created.
+
+Create the shared component and retrieve candidates:
+
+```python
+from scripts.dense_retriever import load_shared_dense_retriever
+
+retriever = load_shared_dense_retriever()
+results = retriever.retrieve("Je cherche un vol de Paris à Rome.")
+# Each result has example_id, query_text, score and rank; no gold_output.
+```
+
+On the validated CPython 3.14 macOS ARM64 E5 environment, dependencies are pinned and wheel-hashed in `results/diagnostic/e5_runtime_validation/requirements-runtime.lock`. Install from that lock in the dedicated environment with:
+
+```bash
+python3 -m pip install --require-hashes -r results/diagnostic/e5_runtime_validation/requirements-runtime.lock
+```
+
+Run the focused Dense tests, then the full suite:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_dense_retriever.py' -v
+python3 -m unittest discover -s tests
+```
+
+One optional real E5 pipeline test is available using the already cached pinned snapshot (no network fallback):
+
+```bash
+RIFT_RUN_E5_DENSE_INTEGRATION=1 python3 -m unittest discover -s tests -p 'test_dense_retriever.py' -v
+```
+
+The B implementation is not present in this checkout yet; its integration must import this same module/factory and use the same retriever instance contract. C will add BM25/RRF separately without recomputing or changing Dense results.
