@@ -1,14 +1,17 @@
+import copy
 import hashlib
 import json
 import os
+import random
 import re
 import tempfile
 import unittest
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from rift_d.corpus_loader import SCHEMA_KEYS, encoding_suspects, load_corpus
-from rift_d.guard import copied_fields, find_span, validate
+from rift_d.guard import (changed_fields, check_invariant, classify_changes, copied_fields,
+                          find_span, validate)
 from rift_d.pipeline import run_d
 from rift_d.retriever import DenseIndex
 
@@ -157,15 +160,39 @@ class TestRetriever(unittest.TestCase):
             self.assertEqual(calls, [])
 
 
+try:                                    # validateur commun de l'adaptateur (non modifié)
+    from scripts.experiment_adapter import validate_output as REAL_VALIDATE
+except Exception:                       # hors dépôt RIFT : repli sur un validateur minimal
+    REAL_VALIDATE = None
+
+
+def stub_validate_output(value):
+    """Repli minimal, utilisé SEULEMENT si scripts.experiment_adapter n'est pas importable."""
+    if not isinstance(value, dict) or list(value) != SCHEMA_KEYS:
+        return ["$: keys differ from the 15-field contract"]
+    return []
+
+
+VALIDATE = REAL_VALIDATE or stub_validate_output
+
+
 @dataclass
 class FakeTrace:
     parsed_output: Any
     schema_valid: bool = True
     status: str = "ok"
     latency_ms: float = 12.5
+    raw_model_response: Any = "<texte brut simulé>"
+    validation_errors: Any = field(default_factory=list)
+    prompt_version: str = "pv"
+    prompt_hash: str = "ph"
+    model_name: str = "qwen2.5-7b-coalition-s0"
+    generation_parameters: Any = field(default_factory=dict)
+    selected_demo_ids: Any = field(default_factory=list)
 
 
 class FakeAdapter:
+    """SIMULÉ : aucun appel Ollama."""
     def __init__(self, trace):
         self.trace, self.calls = trace, []
 
@@ -181,31 +208,141 @@ class TestPipeline(unittest.TestCase):
 
     def go(self, trace, **kw):
         adapter = FakeAdapter(trace)
+        kw.setdefault("validate_output", VALIDATE)
         rec = run_d(REQ, reference_date="2028-01-10", index=self.index, k=2, adapter=adapter,
                     experiment_id="e", query_id="q1", **kw)
         return rec, adapter
 
-    def test_condition_demos_and_guard(self):
+    def test_condition_and_demonstrations(self):
         rec, adapter = self.go(FakeTrace(draft(destination="Tel Aviv", origin="Montpellier")))
         call = adapter.calls[0]
         self.assertEqual(call["condition"], "D")
         self.assertEqual([d["example_id"] for d in call["demonstrations"]], [i for i, _ in rec["retrieved"]])
         self.assertTrue(all(set(d) == {"example_id", "query_text", "gold_output"} for d in call["demonstrations"]))
-        self.assertEqual(rec["guard"]["rejected"], {"destination": "copied_from_example"})
         self.assertEqual(set(rec["latency_ms"]), {"retrieval", "extraction", "guard", "total"})
 
-    def test_invalid_schema_skips_guard_but_is_recorded(self):
-        rec, _ = self.go(FakeTrace(None, schema_valid=False, status="invalid_json"))
-        self.assertIsNone(rec["guard"])
-        self.assertEqual(rec["adapter_status"], "invalid_json")
+    def test_three_output_levels_are_kept(self):
+        raw = draft(destination="Tel Aviv", origin="Montpellier")
+        rec, _ = self.go(FakeTrace(copy.deepcopy(raw), raw_model_response="TEXTE BRUT"))
+        self.assertEqual(rec["raw_output_text"], "TEXTE BRUT")
+        self.assertEqual(rec["raw_output"], raw)
+        self.assertEqual(rec["guarded_output"], draft(destination=None, origin="Montpellier"))
+        self.assertEqual(rec["guard"]["rejected"], {"destination": "copied_from_example"})
+        self.assertEqual(rec["status"], "ok")
+        self.assertEqual(rec["guarded_output_errors"], [])
+        self.assertEqual(rec["invariant_violations"], [])
+        self.assertEqual(changed_fields(rec["raw_output"], rec["guarded_output"]), ["destination"])
 
-    def test_out_path_appends_jsonl(self):
+    def test_raw_output_is_not_aliased_or_mutated(self):
+        raw = draft(destination="Tel Aviv", excluded_suppliers=["SkyWays"])
+        rec, _ = self.go(FakeTrace(raw))
+        snapshot = copy.deepcopy(raw)
+        rec["guarded_output"]["origin"] = "X"
+        rec["guarded_output"]["excluded_suppliers"].append("Y")
+        self.assertEqual(rec["raw_output"], snapshot)
+        self.assertEqual(raw, snapshot)
+
+    def test_untouched_fields_are_strictly_identical(self):
+        raw = draft(destination="Rome", budget_per_person=250.0, travellers=3, origin=None,
+                    excluded_suppliers=[], profiles=[], direct_flight="any")
+        rec, _ = self.go(FakeTrace(copy.deepcopy(raw)))
+        for f in SCHEMA_KEYS:
+            self.assertEqual(json.dumps(rec["raw_output"][f]), json.dumps(rec["guarded_output"][f]), f)
+        self.assertIsInstance(rec["guarded_output"]["budget_per_person"], float)
+        self.assertEqual(rec["guard"]["rejected"], {})
+
+    def test_invalid_schema_gives_null_and_keeps_error(self):
+        trace = FakeTrace(None, schema_valid=False, status="schema_invalid",
+                          raw_model_response="{pas du json", validation_errors=["$: bad"])
+        rec, _ = self.go(trace)
+        self.assertIsNone(rec["guarded_output"])
+        self.assertIsNone(rec["guard"])
+        self.assertEqual(rec["status"], "schema_invalid")
+        self.assertEqual(rec["adapter"]["validation_errors"], ["$: bad"])
+        self.assertEqual(rec["raw_output_text"], "{pas du json")
+
+    def test_non_dict_output_gives_null(self):
+        rec, _ = self.go(FakeTrace([1, 2], schema_valid=False, status="schema_invalid"))
+        self.assertIsNone(rec["guarded_output"])
+
+    def test_guard_contract_error_is_visible_not_repaired(self):
+        rec, _ = self.go(FakeTrace(draft(destination="Tel Aviv")),
+                         validate_output=lambda v: ["$.x: guard produced an invalid object"])
+        self.assertIsNone(rec["guarded_output"])
+        self.assertEqual(rec["status"], "guard_contract_error")
+        self.assertEqual(rec["guarded_output_errors"], ["$.x: guard produced an invalid object"])
+        self.assertEqual(rec["raw_output"]["destination"], "Tel Aviv")
+        self.assertIn("destination", rec["guard"]["rejected"])
+
+    def test_out_path_appends_complete_records(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "d.jsonl")
             self.go(FakeTrace(draft(destination="Rome")), out_path=path)
             self.go(FakeTrace(draft(destination="Rome")), out_path=path)
             with open(path, encoding="utf-8") as fh:
-                self.assertEqual(len([json.loads(l) for l in fh]), 2)
+                rows = [json.loads(l) for l in fh]
+        self.assertEqual(len(rows), 2)
+        for key in ("raw_output_text", "raw_output", "guarded_output", "guard", "adapter"):
+            self.assertIn(key, rows[0])
+
+    @unittest.skipUnless(REAL_VALIDATE, "scripts.experiment_adapter non importable : validateur commun absent")
+    def test_common_validator_is_the_one_in_use(self):
+        self.assertEqual(REAL_VALIDATE(draft()), [])
+        self.assertNotEqual(REAL_VALIDATE(draft(budget_per_person=-1)), [])
+
+
+class TestInvariant(unittest.TestCase):
+    def test_detects_tampering(self):
+        raw = draft(destination="Tel Aviv", origin="Montpellier")
+        self.assertEqual(check_invariant(raw, draft(destination=None, origin="Montpellier"),
+                                         {"destination": "x"}), [])
+        self.assertTrue(check_invariant(raw, draft(destination=None, origin=None), {"destination": "x"}))
+        self.assertTrue(check_invariant(raw, copy.deepcopy(raw), {"destination": "x"}))   # rejeté mais inchangé
+        self.assertTrue(check_invariant(raw, {"destination": None}, {"destination": "x"}))  # clés différentes
+
+    def test_distinguishes_null_empty_list_empty_string_and_numeric_types(self):
+        base = {"a": None}
+        for other in ([], "", 0, False):
+            self.assertEqual(changed_fields(base, {"a": other}), ["a"])
+        self.assertEqual(changed_fields({"a": 250}, {"a": 250.0}), ["a"])
+        self.assertEqual(changed_fields({"a": True}, {"a": 1}), ["a"])
+
+    def test_holds_on_random_drafts(self):
+        rng = random.Random(0)
+        pools = {"destination": ["Rome", "Tel Aviv", "Oslo", None, ""],
+                 "origin": ["Montpellier", "Rio de Janeiro", None],
+                 "budget_per_person": [250, 250.0, 300.5, 400, None, "environ 250"],
+                 "indicative_budget_per_person": [250, None, "1 500"],
+                 "departure_after": ["2028-11-01", "2028-04-25", "2028-06-01", None],
+                 "return_after": ["2028-12-23", "2028-12-24", None],
+                 "direct_flight": ["any", "required", "preferred"],
+                 "trip_type": ["round_trip", "one_way", None],
+                 "travellers": [None, 3, 7],
+                 "excluded_suppliers": [[], ["SkyWays"], ["Évasion Air", "SkyWays"]],
+                 "profiles": [[]]}
+        for _ in range(300):
+            raw = draft(**{k: rng.choice(v) for k, v in pools.items()})
+            before = copy.deepcopy(raw)
+            res = validate(raw, REQ, EXAMPLES)
+            self.assertEqual(raw, before)                                   # l'entrée n'est pas modifiée
+            self.assertEqual(check_invariant(raw, res["accepted"], res["rejected"]), [], raw)
+
+    def test_classify_changes_against_reference(self):
+        raw = draft(destination="Tel Aviv", origin="Montpellier")
+        guarded = draft(destination=None, origin=None)
+        gold = draft(destination="Rome", origin="Montpellier")
+        self.assertEqual(classify_changes(raw, guarded, gold),
+                         {"destination": "true_rejection", "origin": "false_rejection"})
+
+    CORPUS = "corpus/data/annotated_examples_v0.2.1.jsonl"
+
+    @unittest.skipUnless(os.path.exists(CORPUS), "corpus absent : test lancé depuis la racine de RIFT")
+    def test_holds_on_all_corpus_gold_outputs(self):
+        """Invariant sur les 1 250 références train (pas une mesure de performance)."""
+        for r in load_corpus(self.CORPUS, expected_count=1250):
+            res = validate(r["gold_output"], r["query_text"], [])
+            self.assertEqual(check_invariant(r["gold_output"], res["accepted"], res["rejected"]), [],
+                             r["example_id"])
 
 
 class TestCorpus(unittest.TestCase):
