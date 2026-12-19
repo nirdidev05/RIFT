@@ -1,6 +1,6 @@
 # Préparation de la condition C — décisions et vérifications techniques
 
-Statut : architecture fixée par le responsable du projet; implémentation différée. État de vérification au 18 décembre 2026. Cette phase ne crée aucun retriever, index ou code, n’installe aucun paquet et n’exécute aucun benchmark.
+Statut : architecture fixée par le responsable du projet. **Implémentée le 19 décembre 2026 sous forme de code reconstruit** (BM25, RRF, packer commun, compteur GGUF, pipeline, runner) : voir l'addendum en fin de document. Les paramètres de ce document sont inchangés. Les sections « Audit », « Python 3.14 » et « Comptage des démos » décrivent l'état du 18 décembre 2026 ; leur statut réconcilié figure dans la note qui suit chacun de leurs titres.
 
 ## Décisions fixées par le responsable
 
@@ -63,7 +63,9 @@ Tests Dense requis : égalité exacte de cosinus départagée par ID croissant; 
 
 Les versions exactes CPU BLAS/PyTorch, l’adoption du device CPU comme référence commune et l’atteignabilité des tolérances restent à confirmer par un smoke de reproductibilité autorisé; aucune validation numérique n’a été exécutée dans cette phase.
 
-## Audit de longueur E5 — bloqué, aucun chiffre mesuré
+## Audit de longueur E5 — exécuté le 19 décembre 2026 (texte ci-dessous = état historique du 18)
+
+> **Statut réconcilié.** L'audit (phase 2.3.4) a été exécuté avec la commande ci-dessous, au tokenizer épinglé : 1 250 enregistrements sur 1 250 tokenisés, minimum 6, maximum **127**, p50 58, p95 83,55, p99 98, **0 enregistrement au-dessus de 512** ; SHA-256 du corpus identique avant et après. Le rapport (`AUDIT_REPORT.md`, `length_audit.json`) existe dans l'ancien dossier de travail, **pas dans ce checkout**. Les phrases « statistiques inconnues » et « préflight bloquant » plus bas sont périmées.
 
 Les statistiques demandées sont inconnues : nombre et pourcentage >512, maximum, p50, p95, p99 et IDs concernés. Le snapshot E5 et les modules tokenizer ne sont pas disponibles dans l’environnement; aucune installation ni récupération de tokenizer n’a été faite. Les statistiques ne doivent pas être estimées.
 
@@ -116,6 +118,8 @@ Aucune sortie du script n’a été observée ici. Le préflight reste bloquant 
 
 ## Python 3.14 et paquets — vérification de métadonnées, pas runtime
 
+> **Statut réconcilié.** La validation runtime (phase 2.3.5) est passée : torch 2.16.0 (roue cp314 macOS ARM64), transformers 4.57.6 (retenu, pas de dépendance `kernels`), tokenizers 0.22.1, numpy 2.5.5 ; CPU/FP32, un thread, algorithmes déterministes ; deux chargements indépendants donnent des identifiants de tokens identiques et un écart d'embedding de 0 (tolérance 1e-6) ; erreur de norme maximale 5,96e-8 ; pic mémoire 1 828 716 544 octets. Le verrouillage par empreintes est versionné dans `results/diagnostic/e5_runtime_validation/requirements-runtime.lock` (copie identique octet pour octet) ; la branche lexicale ajoute `requirements-condition-c.txt` (`rank-bm25==0.2.2`). Le tableau de métadonnées ci-dessous reste historique.
+
 Environnement observé précédemment : macOS 27, Apple M1/arm64, 16 GB mémoire unifiée, Python 3.15.2; les dépendances IA n’y sont pas installées. Python 3.14 est l’environnement de référence demandé. Aucun package n’a été installé ni importé en Python 3.14 et aucun smoke test n’a eu lieu.
 
 Métadonnées PyPI consultées le 18-12-2026 :
@@ -133,6 +137,8 @@ Métadonnées PyPI consultées le 18-12-2026 :
 Recommandation provisoire pour l’essai de résolution : torch==2.16.0, transformers==4.57.6, tokenizers==0.22.1, numpy==2.5.5, rank-bm25==0.2.2; laisser le résolveur déterminer puis verrouiller les transitives nécessaires (huggingface-hub==0.36.2, safetensors==0.8.0, packaging, regex, PyYAML, etc.). Ce choix de Transformers 4.57.6 demande validation du responsable car il remplace la candidate 5.27.1; il n’est pas une garantie de runtime. Ne pas ajouter Sentence-Transformers, FAISS, scikit-learn, vector database ou framework de retrieval. Si Transformers 5.27.1 est conservé, résoudre d’abord le wheel manquant de kernels pour CPython 3.14 standard/macOS ARM64, sans prétendre que l’installation est confirmée.
 
 ## Comptage des démos avec le tokenizer GGUF
+
+> **Statut réconcilié.** Phase 2.3.6 : llama.cpp b12177 (commit `6c01da627`, la révision livrée avec Ollama 0.40.16) ouvre le GGUF gelé en mode vocabulaire seul (`--no-bos --no-parse-special`) ; blocs de démonstration comptés 248, 237, 255 et 162 tokens, concaténation de ces quatre blocs 902 tokens (2 969 octets UTF-8), répétable. Phase 2.3.6.1 : Ollama 0.40.16 renvoie le même `prompt_eval_count` (44, 902 et 958 sur les chaînes brutes de contrôle, deux appels chacun, `num_predict=1` pour la calibration). Limite connue : le comportement d'un prompt contenant le littéral `</s>` n'a pas été testé. Ces rapports ne sont **pas** dans ce checkout ; la méthode est reconstruite dans `scripts/gguf_token_counter.py` et `scripts/setup_gguf_tokenizer.py`.
 
 Le compte faisant foi doit utiliser le tokenizer intégré au GGUF exact, pas un tokenizer Hugging Face Qwen supposé identique. Approche minimale à valider ensuite : API vocab-only de llama.cpp, liée à la révision de llama.cpp réellement utilisée par Ollama, ouvrir le GGUF en mode vocab-only et tokeniser la concaténation JSON ci-dessus avec ajout de tokens spéciaux désactivé (add_special=false) et interprétation de tokens spéciaux désactivée (parse_special=false). Cette voie lit les métadonnées/vocabulaire sans charger les poids ni lancer d’inférence. Ne pas ajouter BOS/EOS à chaque démo. La révision Ollama/llama.cpp n’a pas été identifiée dans cette phase; l’API proposée doit être confirmée contre la version épinglée avant implémentation.
 
@@ -166,12 +172,28 @@ Fiches PyPI consultées : [torch 2.16.0](https://pypi.org/project/torch/2.16.0/)
 - Dense Top 20, cosinus décroissant et égalités exactes par ID; BM25 jusqu’à 20 positifs; RRF k=60, rangs à partir de 1 et égalités RRF par ID; aucun reranker.
 - Packing commun B/C : au plus cinq blocs complets dans 2 000 tokens; candidat trop long sauté, jamais tronqué. Gold résolu seulement après classement/ordre fixés et utilisé pour sérialisation/comptage, jamais pour le retrieval.
 
-## Blocages techniques restants
+## Statut des blocages techniques (réconcilié au 19 décembre 2026)
 
-1. Exécuter l’audit E5 au tokenizer épinglé et archiver statistiques/IDs >512 dans un environnement approuvé; d’ici là, préflight, indexation et Dense restent bloqués.
-2. Valider le jeu minimal sur Python 3.14. Transformers 4.57.6 est un candidat de repli à faire approuver; si 5.27.1 est conservé, résoudre la disponibilité de kernels standard CPython 3.14/macOS ARM64. Exécuter ensuite import, encodage E5 et test de déterminisme CPU.
-3. Confirmer l’adoption du device CPU/FP32 et des tolérances comme référence commune B/C; faire les comparaisons numériques multi-environnements avant de partager un index.
-4. Identifier la révision llama.cpp associée à Ollama et vérifier le comptage vocab-only du GGUF puis sa concordance avec prompt_eval_count.
-5. Intégrer l’implémentation B au même encodeur Dense et packer; la parité n’est pas encore vérifiée.
+| # | Blocage du 18 décembre | Statut |
+|---|---|---|
+| 1 | Audit E5 des longueurs | Résolu : maximum 127 tokens, 0 au-dessus de 512. |
+| 2 | Jeu minimal Python 3.14 | Résolu : transformers 4.57.6 retenu, import, encodage et déterminisme validés. |
+| 3 | Référence CPU/FP32 et tolérances | Adoptée et appliquée par le Dense partagé. **Ouvert** : aucune comparaison numérique entre machines (l'index de B a été produit sous Windows, Python 3.13, torch 2.14). |
+| 4 | Révision llama.cpp d'Ollama et comptage GGUF | Résolu : b12177, comptes identiques à `prompt_eval_count` sur les chaînes testées. |
+| 5 | Parité de l'implémentation B | **Ouvert** pour le Dense (modules distincts, non comparés). Packer : comportement identique à celui de B démontré sur 300 classements aléatoires et 1 250 sérialisations. |
 
-Aucun code, index, package ou résultat expérimental n’a été ajouté/exécuté. Seul ce document est visé; aucune modification du corpus, commit ou push.
+## Addendum — implémentation de la condition C (code reconstruit, 19 décembre 2026)
+
+Tout le code ci-dessous est **reconstruit** à partir de ce document, jamais récupéré d'un ancien dossier. Aucun paramètre gelé n'a changé.
+
+| Élément | Fichier |
+|---|---|
+| BM25Okapi (`rank-bm25==0.2.2`, k1 1,5, b 0,75, epsilon 0,25 explicite) et tokeniseur normatif | `scripts/bm25_retriever.py` |
+| RRF non pondérée, k 60, arithmétique exacte | `scripts/rrf_fusion.py` |
+| Packer commun (5 démos, 2 000 tokens), magasin de gold différé | `scripts/demo_packer.py` |
+| Compteur de tokens du GGUF gelé et installation de `llama-tokenize` b12177 | `scripts/gguf_token_counter.py`, `scripts/setup_gguf_tokenizer.py` |
+| Pipeline C et traces de retrieval | `scripts/condition_c_pipeline.py` |
+| Runner de validation / test | `scripts/run_condition_c_validation.py` |
+| Interface de compatibilité pour D | `scripts/dense_compat.py` |
+
+Précisions d'implémentation : l'ordre RRF est décidé en fractions exactes (`fractions.Fraction`) pour que deux candidats ne soient à égalité que s'ils le sont mathématiquement ; `epsilon` est la valeur par défaut de la bibliothèque (un jeton présent dans plus de la moitié des documents garde un poids `epsilon × idf moyen` au lieu d'être ignoré, ce qui peut donner des scores strictement positifs à une requête composée de jetons fréquents) ; le texte compté est vérifié identique, à l'octet près, à la région de démonstrations du prompt que l'adaptateur enverra. Les éléments restant à intégrer entre branches sont listés dans `TEAM_INTEGRATION.md`.

@@ -1,0 +1,6 @@
+# RIFT condition C: lexical branch (BM25). Install AFTER the hashed E5 runtime lock
+# (results/diagnostic/e5_runtime_validation/requirements-runtime.lock), which already provides numpy:
+#   python -m pip install --no-deps --require-hashes -r requirements-condition-c.txt
+# The version is part of the frozen protocol; scripts/bm25_retriever.py refuses any other.
+--only-binary=:all:
+rank-bm25==0.2.2 --hash=sha256:7bd4a95571adadfc271746fa146a4bcfd89c0cf731e49c3d1ad863290adbe8ae

@@ -1,6 +1,6 @@
 # RIFT — configuration reproductible du modèle
 
-RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Le composant Dense partagé B/C est implémenté; BM25, RRF, le packing et les pipelines complets des bras restent séparés et non implémentés.
+RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Le composant Dense partagé B/C est implémenté. La condition C (BM25 + Dense + RRF, packer commun, pipeline, runner) est implémentée sous forme de code **reconstruit** sur la branche `feat/condition-c-hybrid` ; B et D restent sur leurs branches (voir `TEAM_INTEGRATION.md`).
 
 ## Modèle épinglé
 
@@ -107,3 +107,57 @@ RIFT_RUN_E5_DENSE_INTEGRATION=1 python3 -m unittest discover -s tests -p 'test_d
 ```
 
 The B implementation is not present in this checkout yet; its integration must import this same module/factory and use the same retriever instance contract. C will add BM25/RRF separately without recomputing or changing Dense results.
+
+## Condition C : BM25 + Dense + RRF (code reconstruit)
+
+Chaîne : Dense Top 20 (module partagé) et BM25 Top 20 strictement positifs, fusionnés par RRF non pondérée (k = 60), ordre
+gelé, résolution du gold puis packing (5 démonstrations, 2 000 tokens comptés avec le vocabulaire du GGUF gelé), puis
+`ExperimentAdapter.run(..., condition="C")`. Les spécifications sont celles de `C_PREPARATION.md` ; l'état d'intégration avec B et D
+est dans `TEAM_INTEGRATION.md`.
+
+| Fichier | Rôle |
+|---|---|
+| `scripts/bm25_retriever.py` | `tokenize_bm25` (tokeniseur normatif) et `BM25Retriever` (`rank-bm25==0.2.2`, k1 1,5, b 0,75, epsilon 0,25 par défaut de la bibliothèque, tracé et non optimisé) |
+| `scripts/rrf_fusion.py` | `fuse_rrf` : union dédupliquée, rangs 1-based, fractions exactes, égalités par `example_id` |
+| `scripts/demo_packer.py` | packer commun B/C, `FrozenCorpusGoldStore` (gold décodé à la demande), vérification d'identité avec le prompt |
+| `scripts/gguf_token_counter.py`, `scripts/setup_gguf_tokenizer.py` | compteur du GGUF gelé (`llama-tokenize` b12177, vocabulaire seul) et son installation vérifiée par empreintes |
+| `scripts/condition_c_pipeline.py` | `ConditionCPipeline`, `run_condition_c`, traces de retrieval (sans gold) |
+| `scripts/run_condition_c_validation.py` | runner de validation / test avec le scorer officiel de CoalitionTravel |
+| `scripts/dense_compat.py` | façade `search(query, k)` pour que D utilise le Dense partagé |
+
+### Installation (macOS arm64, Python 3.14)
+
+```bash
+python3 -m venv var/venv-c
+var/venv-c/bin/python -m pip install --require-hashes -r results/diagnostic/e5_runtime_validation/requirements-runtime.lock
+var/venv-c/bin/python -m pip install --no-deps --require-hashes -r requirements-condition-c.txt
+var/venv-c/bin/python -m pip install "pydantic>=2.8,<3"        # scorer officiel de CoalitionTravel
+var/venv-c/bin/python scripts/setup_gguf_tokenizer.py          # llama-tokenize b12177, empreintes vérifiées
+```
+
+`var/` est ignoré par Git. Le compteur exige le GGUF gelé (SHA-256 `1731fe44…8d0805`) : `RIFT_GGUF_PATH=/chemin/model-Q4_K_M.gguf`.
+
+### Tests
+
+```bash
+RIFT_COALITIONTRAVEL_ROOT=/chemin/technique-ia-tp var/venv-c/bin/python -m unittest discover -s tests
+RIFT_RUN_GGUF_COUNTER=1 RIFT_GGUF_PATH=/chemin/model-Q4_K_M.gguf \
+    var/venv-c/bin/python -m unittest tests.integration.test_gguf_token_counter_live   # smoke réel, ~30 s
+```
+
+Les tests unitaires utilisent des données artificielles et des doubles aux niveaux des interfaces ; aucun n'appelle un LLM.
+
+### Validation officielle (150 requêtes)
+
+Ollama 0.40.16 doit servir `qwen2.5-7b-coalition-s0` au digest épinglé.
+
+```bash
+RIFT_GGUF_PATH=/chemin/model-Q4_K_M.gguf \
+var/venv-c/bin/python -m scripts.run_condition_c_validation \
+    --split validation --source-root /chemin/technique-ia-tp
+```
+
+Sorties dans `runs/condition_c/<experiment_id>/` : `results.jsonl`, `summary.json`, `retrieval_traces/`, `adapter_traces/`.
+`--retrieval-only` exécute tout sauf le modèle. `--split test` exige `--confirm-final-test` (lecture unique, après stabilisation).
+Precision@K, Recall@K et nDCG ne sont pas calculés : le corpus contient des exemples d'entraînement, pas des jugements de
+pertinence indépendants.
