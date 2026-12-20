@@ -177,5 +177,27 @@ class ConsolidationTests(unittest.TestCase):
         self.assertEqual((temporal["status"], temporal["causal_claim"]), ("exploratory", False))
 
 
+    def test_report_uses_real_ollama_counters_when_the_context_log_exists(self):
+        runs = self.runs(*[self.good_rows()] * 3)
+        for directory in runs.values():
+            entries = [{"type": "request", "prompt_tokens": 900, "required_tokens": 1900, "num_ctx": 4096},
+                       {"type": "response", "messages_sha256": "ab" * 32, "num_ctx": 4096, "prompt_eval_count": 500,
+                        "eval_count": 100, "done_reason": "stop", "chat_tokens": 600}]
+            (Path(directory) / "context_checks.jsonl").write_text("\n".join(json.dumps(e) for e in entries) + "\n")
+        result = consolidate.consolidate(runs, records(), fake_scorer, self.root / "cmp", simulated=True)
+        stats = result["metrics"]["conditions"]["B"]["ollama_token_statistics"]
+        self.assertEqual((stats["max_prompt_eval_count"], stats["max_total_tokens"], stats["violations"]), (500, 600, 0))
+        self.assertEqual(stats["done_reasons"], {"stop": 1})
+        report = (self.root / "cmp" / "report.md").read_text(encoding="utf-8")
+        self.assertIn("compteurs réels", report)
+        self.assertNotIn("non disponibles", report)
+
+    def test_report_says_unavailable_when_a_context_log_is_missing(self):
+        result = consolidate.consolidate(self.runs(*[self.good_rows()] * 3), records(), fake_scorer, self.root / "cmp",
+                                         simulated=True)
+        self.assertIsInstance(result["metrics"]["conditions"]["A"]["ollama_token_statistics"], str)
+        self.assertIn("non disponibles", (self.root / "cmp" / "report.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

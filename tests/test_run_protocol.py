@@ -48,6 +48,21 @@ class OrchestrationTests(unittest.TestCase):
         values.update(overrides)
         return protocol.orchestrate(**values)
 
+    def test_a_run_is_a_technical_preflight_unless_it_is_explicitly_official(self):
+        fake = FakeMains()
+        record = self.go(fake, query_ids=IDS[:3])
+        self.assertEqual(record["plan"]["purpose"], "technical_preflight")
+        for condition in "ABC":
+            ident = json.loads((protocol.run_directory(self.root, condition, "p1") / "protocol_manifest.json").read_text())["identification"]
+            self.assertEqual((ident["purpose"], ident["official_eligible"]), ("technical_preflight", False))
+
+    def test_an_official_orchestration_refuses_a_subset_a_simulation_or_an_unknown_purpose(self):
+        for overrides in ({"query_ids": IDS[:3]}, {"simulated": True}, {"purpose": "whatever"}):
+            fake = FakeMains()
+            with self.assertRaises(protocol.ProtocolError):
+                self.go(fake, **{"purpose": common.PURPOSE_OFFICIAL, **overrides})
+            self.assertEqual(fake.calls, [])
+
     def test_order_is_a_deterministic_permutation_that_depends_on_seed_and_id(self):
         first = protocol.condition_order("p1", 7)
         self.assertEqual(first, protocol.condition_order("p1", 7))

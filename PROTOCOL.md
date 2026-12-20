@@ -120,7 +120,7 @@ schéma de transport, contrat CoalitionTravel), états par requête (`success`, 
   interprétation, valeur indéterminable : déclarés tels quels.
 * Clarification : uniquement l'accord entre le statut de référence et le statut dérivé de l'extraction par le validateur
   CoalitionTravel ; ce n'est pas une capacité de clarification validée. Injection : non mesurable (1 cas `a_injection`).
-* Statistiques de tokens Ollama : **non disponibles** (la trace de l'adaptateur ne les enregistre pas).
+* Statistiques de tokens Ollama : issues du journal `context_checks.jsonl` (`prompt_eval_count`, `eval_count`, `done_reason`), reprises dans `metrics.json` et le rapport ; indiquées « non disponibles » seulement si le journal est absent.
 
 ## 8. Statistiques
 
@@ -149,6 +149,13 @@ du serveur ; `num_ctx` n'est pas dans le `parameters_sha256` des `run_manifest.j
 `protocol_manifest.json` et comparé à la consolidation.
 
 ## 8ter. Consolidation : deux modes
+
+**Finalité d'un run (`purpose`).** Chaque orchestration porte une finalité, enregistrée dans le plan du registre (chaîne de hachage) et dans
+`protocol_manifest.json` : `official` ou `technical_preflight`. Elle est **fermée par défaut** : sans demande explicite de `official`, un
+run est un préflight technique, `official_eligible: false`. Seule la commande `run --confirm-official-run` demande `official` ; une
+orchestration officielle refuse toute simulation et tout sous-ensemble de requêtes. Le mode `official` refuse un préflight technique
+**quel que soit le nombre de requêtes** (le plan du registre ne dit pas `official`, ou le manifeste ne dit pas `official` / `official_eligible: true`).
+Modifier le seul manifeste est détecté par son SHA-256 dans le registre ; modifier le plan casse la chaîne de hachage.
 
 * `diagnostic` : accepte n'importe quel run, y compris incomplet ou simulé ; liste les ids manquants, en trop, dupliqués, les états en
   erreur ; le rapport porte le bandeau « DIAGNOSTIC, pas un benchmark officiel ».

@@ -29,12 +29,13 @@ def model_block(**overrides):
 class Fixture:
     """Three consistent runs + manifests + a registry, written the way the orchestrator writes them."""
 
-    def __init__(self, root: Path, *, simulated=False, rows=None, protocol_id=PID, dirty=None):
+    def __init__(self, root: Path, *, simulated=False, rows=None, protocol_id=PID, dirty=None,
+                 purpose=common.PURPOSE_OFFICIAL, manifest_purpose=None, eligible=None):
         self.root, self.protocol_id = root, protocol_id
         self.registry = root / "protocol" / protocol_id / "registry.jsonl"
         self.dirs = {}
         common.registry_append(self.registry, {
-            "type": "plan", "plan": {"protocol_id": protocol_id, "simulated": simulated, "query_ids": "all",
+            "type": "plan", "plan": {"protocol_id": protocol_id, "simulated": simulated, "purpose": purpose, "query_ids": "all",
                                       "num_ctx": 4096, "num_predict": 1024, "git_commit": "c"},
             "git": {"commit": "c", "dirty_files": dirty or []}})
         for condition in "ABC":
@@ -52,7 +53,9 @@ class Fixture:
             self.write_context_log(directory)
             protocol_manifest = {
                 "identification": {"protocol_id": protocol_id, "experiment_id": experiment_id, "condition": condition,
-                                   "simulated": simulated, "status": "completed"},
+                                   "simulated": simulated, "status": "completed",
+                                   "purpose": manifest_purpose or purpose,
+                                   "official_eligible": (purpose == common.PURPOSE_OFFICIAL) if eligible is None else eligible},
                 "run_manifest": {"sha256": common.sha256_file(directory / "run_manifest.json")},
                 "model": model_block(), "prompt": {"version": "v3"}, "generation": {"seed": 0},
                 "execution": {"queries_recorded": N, "context_checks": self.context_summary(directory)}}
@@ -406,6 +409,69 @@ class OfficialModeTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["diagnostics"]["B"]["missing_ids"], ["val-0006"])
         self.assertIn("DIAGNOSTIC", (self.root / "diag" / "report.md").read_text(encoding="utf-8"))
         self.assertIn("SIMULÉ", (self.root / "diag" / "report.md").read_text(encoding="utf-8"))
+
+
+class TechnicalPreflightProtectionTests(unittest.TestCase):
+    """A technical preflight is refused by the official consolidation whatever its size: the count of queries
+    (here N = expected_queries, so the count is satisfied) is not what protects the official benchmark."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def refused(self, fixture, pattern):
+        with self.assertRaisesRegex((consolidate.ConsolidationError, common.RegistryError), pattern):
+            fixture.official()
+        self.assertFalse((self.root / "out").exists())
+
+    def test_a_complete_technical_preflight_is_refused_even_with_the_right_number_of_queries(self):
+        self.refused(Fixture(self.root, purpose=common.PURPOSE_TECHNICAL_PREFLIGHT), "plan purpose is official")
+
+    def test_a_plan_without_any_purpose_is_refused(self):
+        f = Fixture(self.root)
+        lines = f.registry.read_text().splitlines()
+        f.registry.unlink()
+        for line in lines:  # rebuild a consistent chain from a legacy plan that has no 'purpose'
+            payload = json.loads(line)["payload"]
+            payload.get("plan", {}).pop("purpose", None)
+            common.registry_append(f.registry, payload)
+        self.refused(f, "plan purpose is official")
+
+    def test_editing_only_the_manifest_does_not_unlock_a_preflight(self):
+        f = Fixture(self.root, purpose=common.PURPOSE_TECHNICAL_PREFLIGHT)
+        for condition in "ABC":
+            f.edit(condition, "protocol_manifest.json",
+                   lambda m: m["identification"].update(purpose="official", official_eligible=True))
+        self.refused(f, "plan purpose is official")  # the registry's plan, which the manifest cannot change, refuses first
+
+    def test_a_manifest_edited_after_the_run_is_caught_by_the_registry_hash_even_when_the_plan_is_official(self):
+        f = Fixture(self.root)
+        f.edit("B", "protocol_manifest.json", lambda m: m["identification"].update(purpose="technical_preflight"))
+        self.refused(f, "B: protocol_manifest.json SHA-256 equals the registry")
+
+    def test_editing_the_manifest_and_re_registering_it_does_not_unlock_a_preflight(self):
+        f = Fixture(self.root, purpose=common.PURPOSE_TECHNICAL_PREFLIGHT)
+        for condition in "ABC":
+            f.edit(condition, "protocol_manifest.json",
+                   lambda m: m["identification"].update(purpose="official", official_eligible=True))
+            f.register(condition)  # the registry is consistent again, but its plan still says technical_preflight
+        self.refused(f, "plan purpose is official")
+
+    def test_editing_the_plan_inside_the_registry_breaks_the_hash_chain(self):
+        f = Fixture(self.root, purpose=common.PURPOSE_TECHNICAL_PREFLIGHT)
+        head = common.registry_head(f.registry)
+        f.registry.write_text(f.registry.read_text().replace('"purpose": "technical_preflight"', '"purpose": "official"', 1))
+        with self.assertRaises((consolidate.ConsolidationError, common.RegistryError)):
+            f.official(expected_registry_head=head)
+
+    def test_an_official_plan_does_not_cover_a_manifest_that_says_preflight_or_not_eligible(self):
+        for kwargs, label in (({"manifest_purpose": common.PURPOSE_TECHNICAL_PREFLIGHT}, "preflight purpose"),
+                              ({"eligible": False}, "not eligible")):
+            with self.subTest(label), tempfile.TemporaryDirectory() as d:
+                f = Fixture(Path(d), **kwargs)
+                with self.assertRaisesRegex(consolidate.ConsolidationError, "purpose is official and the run is official-eligible"):
+                    f.official()
 
 
 class RegistryTests(unittest.TestCase):

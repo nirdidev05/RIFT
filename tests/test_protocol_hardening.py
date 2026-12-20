@@ -68,8 +68,20 @@ class DirtyTreeTests(unittest.TestCase):
         with patch.object(common, "dirty_files", return_value=[]):
             clean = common.build_start_manifest(condition="A", run_id="p-a", protocol_id="p", simulated=False,
                                                 expected_queries=3, validation_file=None, validation_sha256=None,
-                                                gguf_path=None, gguf_sha256=None, git={"commit": "c"})
+                                                gguf_path=None, gguf_sha256=None, git={"commit": "c"},
+                                                purpose=common.PURPOSE_OFFICIAL)
+            default = common.build_start_manifest(condition="A", run_id="p-a", protocol_id="p", simulated=False,
+                                                  expected_queries=3, validation_file=None, validation_sha256=None,
+                                                  gguf_path=None, gguf_sha256=None, git={"commit": "c"})
         self.assertTrue(clean["identification"]["official_eligible"])
+        self.assertEqual(clean["identification"]["purpose"], "official")
+        # fail-closed: without an explicit official purpose, even a real run on a clean tree is a technical preflight
+        self.assertFalse(default["identification"]["official_eligible"])
+        self.assertEqual(default["identification"]["purpose"], "technical_preflight")
+        with self.assertRaises(ValueError):
+            common.build_start_manifest(condition="A", run_id="p-a", protocol_id="p", simulated=False, expected_queries=3,
+                                        validation_file=None, validation_sha256=None, gguf_path=None, gguf_sha256=None,
+                                        git={"commit": "c"}, purpose="official-ish")
 
 
 class ManifestLifecycleTests(unittest.TestCase):

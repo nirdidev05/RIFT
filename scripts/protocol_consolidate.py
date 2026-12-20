@@ -361,6 +361,8 @@ def verify_official_provenance(run_dirs: Mapping[str, Path], protocol_id: str, r
     check("registry belongs to the requested protocol", plan.get("protocol_id") == protocol_id,
           f"expected {protocol_id}, registry has {plan.get('protocol_id')}")
     check("plan is not simulated", plan.get("simulated") is False, f"simulated={plan.get('simulated')}")
+    check("plan purpose is official (a technical preflight is never an official experiment, whatever its size)",
+          plan.get("purpose") == common.PURPOSE_OFFICIAL, f"purpose={plan.get('purpose')}")
     check("plan covers every validation query", plan.get("query_ids") == "all", str(plan.get("query_ids"))[:60])
     check("code was committed and clean when the run started", not (first.get("git") or {}).get("dirty_files")
           and bool((first.get("git") or {}).get("commit")), str((first.get("git") or {}).get("dirty_files")))
@@ -390,6 +392,9 @@ def verify_official_provenance(run_dirs: Mapping[str, Path], protocol_id: str, r
               (ident["protocol_id"], ident["experiment_id"], ident["condition"]) == (protocol_id, experiment_id, condition),
               json.dumps({k: ident[k] for k in ("protocol_id", "experiment_id", "condition")}))
         check(f"{condition}: simulated flag is false", ident["simulated"] is False, f"simulated={ident['simulated']}")
+        check(f"{condition}: protocol manifest purpose is official and the run is official-eligible",
+              ident.get("purpose") == common.PURPOSE_OFFICIAL and ident.get("official_eligible") is True,
+              f"purpose={ident.get('purpose')} official_eligible={ident.get('official_eligible')}")
         digest = protocol_manifests[condition]["model"].get("ollama_digest")
         check(f"{condition}: model digest is not a simulated placeholder", not str(digest or "").upper().startswith("SIMULATED"),
               f"digest={digest}")
@@ -497,6 +502,10 @@ def consolidate(run_dirs: Mapping[str, Path], records: Sequence[Mapping[str, Any
                     "inspect them with --mode diagnostic")
     fields = field_names([e for entries in per_condition.values() for e in entries])
     metrics = {c: condition_metrics(per_condition[c], fields) for c in CONDITIONS}
+    for c in CONDITIONS:  # real Ollama counters come from the authenticated context log, never from an estimate
+        log_path = Path(run_dirs[c]) / "context_checks.jsonl"
+        if log_path.is_file():
+            metrics[c]["ollama_token_statistics"] = protocol_context.summarize_log(log_path)
     exact = {c: [_exact(e) for e in per_condition[c]] for c in CONDITIONS}
     field_scores = {
         c: [(sum(e["score"]["fields"].values()) / len(fields)) if e["score"] else 0.0 for e in per_condition[c]]
@@ -555,6 +564,16 @@ def _ci(value: Mapping[str, Any]) -> str:
     return f"{value['mean']:.4f} [{low:.4f} ; {high:.4f}]"
 
 
+def _token_statistics_line(metrics: Mapping[str, Any]) -> str:
+    stats_by_condition = {c: m.get("ollama_token_statistics") for c, m in metrics["conditions"].items()}
+    if all(isinstance(v, Mapping) for v in stats_by_condition.values()):
+        detail = " ; ".join(
+            f"{c} : prompt_eval max {v['max_prompt_eval_count']}, total max {v['max_total_tokens']}, "
+            f"done_reason {v['done_reasons']}, violations {v['violations']}" for c, v in stats_by_condition.items())
+        return f"- Statistiques de tokens Ollama (journal de contexte, compteurs réels) : {detail}."
+    return "- Statistiques de tokens Ollama : non disponibles (journal de contexte absent pour au moins une condition)."
+
+
 def render_report(metrics: Mapping[str, Any], tests: Mapping[str, Any], simulated: bool) -> str:
     lines = ["# Comparaison A/B/C — rapport automatique", ""]
     if simulated:
@@ -596,7 +615,7 @@ def render_report(metrics: Mapping[str, Any], tests: Mapping[str, Any], simulate
               "## Limites déclarées", "",
               "- Hallucinations mesurables : inventé, incorrect, omis. Non mesurables : mauvaise interprétation, valeur indéterminable.",
               "- Clarification : accord de statut dérivé uniquement, pas une capacité validée. Injection : non mesurable (1 cas).",
-              "- Statistiques de tokens Ollama : non disponibles. Analyse du biais temporel : exploratoire, association ≠ causalité.",
+              _token_statistics_line(metrics) + " Analyse du biais temporel : exploratoire, association ≠ causalité.",
               "- Les conditions s'exécutent par blocs de 150 requêtes (ordre aléatoire déterministe) : un effet d'ordre sur la latence reste possible.", ""]
     return "\n".join(lines)
 

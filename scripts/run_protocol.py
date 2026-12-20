@@ -51,7 +51,7 @@ EXCLUDED_TESTS = (
 LIVE_MODEL_TESTS = frozenset({"test_ollama_live", "test_experiment_adapter_live"})  # real Ollama generation
 ORCHESTRATION_MANIFEST = "orchestration_manifest.json"
 REGISTRY = "registry.jsonl"
-PLAN_KEYS = ("protocol_id", "seed", "order", "ids_sha256", "query_ids", "simulated", "split", "git_commit", "num_ctx", "num_predict")
+PLAN_KEYS = ("protocol_id", "seed", "order", "ids_sha256", "query_ids", "simulated", "split", "git_commit", "num_ctx", "num_predict", "purpose")
 
 
 class ProtocolError(RuntimeError):
@@ -190,6 +190,7 @@ def orchestrate(
     expected_ids: Sequence[str],
     seed: int = DEFAULT_SEED,
     simulated: bool = False,
+    purpose: str = common.PURPOSE_TECHNICAL_PREFLIGHT,
     resume: bool = False,
     require_clean: bool = False,
     gguf_path: Path | None = None,
@@ -206,6 +207,11 @@ def orchestrate(
     each condition, the SHA-256 of its ``run_manifest.json``, ``results.jsonl`` and ``protocol_manifest.json``.
     The start manifest of each run is written BEFORE the run and updated atomically after it.
     """
+    if purpose not in common.PURPOSES:
+        raise ProtocolError(f"unknown purpose {purpose!r}; expected one of {common.PURPOSES}")
+    if purpose == common.PURPOSE_OFFICIAL and (simulated or query_ids):
+        raise ProtocolError("an official orchestration is real and covers every validation query "
+                            "(no simulation, no query subset); use the technical-preflight purpose for a rehearsal")
     mains = dict(mains) if mains is not None else _runner_mains(simulated, gguf_path, tokenizer_binary)
     ids = list(query_ids) if query_ids else list(expected_ids)
     unknown = sorted(set(ids) - set(expected_ids))
@@ -218,7 +224,7 @@ def orchestrate(
                             + "\n  ".join(git["dirty_files"]))
     order = condition_order(protocol_id, seed)
     plan = {"protocol_id": protocol_id, "seed": seed, "order": order, "ids_sha256": ids_hash(ids),
-            "query_ids": ids if query_ids else "all", "simulated": simulated, "split": "validation",
+            "query_ids": ids if query_ids else "all", "simulated": simulated, "purpose": purpose, "split": "validation",
             "git_commit": git["commit"], "num_ctx": protocol_context.NUM_CTX,
             "num_predict": protocol_context.NUM_PREDICT}
     protocol_dir = Path(runs_root) / "protocol" / protocol_id
@@ -257,7 +263,7 @@ def orchestrate(
             started = common.build_start_manifest(
                 condition=condition, run_id=experiment_id, protocol_id=protocol_id, simulated=simulated,
                 expected_queries=len(ids), validation_file=validation_file, validation_sha256=validation_sha256,
-                gguf_path=gguf_path, gguf_sha256=gguf_sha256, git=git)
+                gguf_path=gguf_path, gguf_sha256=gguf_sha256, git=git, purpose=purpose)
         else:
             started["identification"]["status"] = "running"
         _write(directory / "protocol_manifest.json", started)  # BEFORE the run
@@ -463,7 +469,8 @@ def command_run(args) -> int:
         runs_root = Path(args.output_dir).resolve()
         record = orchestrate(
             protocol_id=args.protocol_id, source_root=source_root, runs_root=runs_root, query_ids=None,
-            expected_ids=[r["id"] for r in records], seed=args.seed, simulated=False, resume=args.resume,
+            expected_ids=[r["id"] for r in records], seed=args.seed, simulated=False, purpose=common.PURPOSE_OFFICIAL,
+            resume=args.resume,
             require_clean=True, gguf_path=args.gguf_path, gguf_sha256=_gguf_sha(args.gguf_path),
             tokenizer_binary=args.tokenizer_binary, validation_file=source_root / info["file"],
             validation_sha256=info["sha256"])

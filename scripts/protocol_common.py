@@ -442,6 +442,11 @@ def model_identity(*, gguf_path: Path | None, gguf_sha256: str | None, model_dig
     }
 
 
+PURPOSE_OFFICIAL = "official"
+PURPOSE_TECHNICAL_PREFLIGHT = "technical_preflight"
+PURPOSES = (PURPOSE_OFFICIAL, PURPOSE_TECHNICAL_PREFLIGHT)
+
+
 def build_start_manifest(
     *,
     condition: str,
@@ -455,9 +460,17 @@ def build_start_manifest(
     gguf_sha256: str | None,
     git: Mapping[str, Any] | None = None,
     environment: Mapping[str, Any] | None = None,
+    purpose: str = PURPOSE_TECHNICAL_PREFLIGHT,
 ) -> dict[str, Any]:
-    """The manifest written BEFORE the run starts (status ``running``); everything known up front."""
+    """The manifest written BEFORE the run starts (status ``running``); everything known up front.
+
+    ``purpose`` is fail-closed: unless the caller explicitly says ``official`` the run is a technical
+    preflight and is never ``official_eligible``.
+    """
     from scripts import dense_retriever, experiment_adapter, model_setup
+
+    if purpose not in PURPOSES:
+        raise ValueError(f"unknown purpose {purpose!r}; expected one of {PURPOSES}")
 
     git_state = dict(git) if git is not None else git_info()
     git_state["dirty_files"] = dirty_files()
@@ -473,11 +486,12 @@ def build_start_manifest(
             "status": "running",
             "protocol_version": PROTOCOL_VERSION,
             "simulated": simulated,
+            "purpose": purpose,
             "simulated_note": (
                 "SIMULATED RUN: the model answers were canned test doubles; nothing here is an experimental result"
                 if simulated else None
             ),
-            "official_eligible": (not simulated) and not git_state["dirty_files"],
+            "official_eligible": (not simulated) and purpose == PURPOSE_OFFICIAL and not git_state["dirty_files"],
         },
         "run_manifest": {"file": "run_manifest.json", "sha256": None},
         "git": git_state,
