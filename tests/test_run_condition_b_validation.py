@@ -120,10 +120,26 @@ class CommandLineGuardTests(unittest.TestCase):
         self.assertIn("--source-root", error.getvalue())
 
     def test_default_output_and_experiment_names_are_independent_of_condition_c(self):
-        source = Path(runner_b.__file__).read_text(encoding="utf-8")
-        self.assertIn('"runs" / "condition_b"', source)
-        self.assertIn('f"condition-b-{args.split}-{stamp}"', source)
-        self.assertNotIn("condition_c", source.replace("run_condition_c_validation", ""))
+        """Run ``main`` up to the pipeline construction and look at what it actually decides."""
+        captured: dict = {}
+
+        def fake_from_defaults(**kwargs):
+            captured.update(kwargs)
+            raise runner_b.RunnerError("stop before building anything heavy")
+
+        with (
+            unittest.mock.patch.object(runner_b, "load_eval_records", return_value=([RECORD], {"sha256": "x"})),
+            unittest.mock.patch("scripts.dense_retrieval.ConditionBPipeline.from_defaults", fake_from_defaults),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            code = runner_b.main(["--split", "validation", "--source-root", "/unused", "--retrieval-only"])
+        self.assertEqual(code, 2)
+        trace_dir = Path(captured["trace_dir"])
+        self.assertEqual(trace_dir.name, "retrieval_traces")
+        self.assertEqual(trace_dir.parent.parent, runner_b.ROOT / "runs" / "condition_b")
+        self.assertTrue(trace_dir.parent.name.startswith("condition-b-validation-"))
+        self.assertNotIn("condition_c", str(trace_dir))
+        self.assertNotIn("condition-c", str(trace_dir))
 
 
 def manifest_b(**overrides):

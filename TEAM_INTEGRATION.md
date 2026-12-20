@@ -12,7 +12,7 @@ Branches distantes examinées en lecture seule, non modifiées et **non intégr�
 512 tokens sans troncature, Top 20, égalités par `example_id` croissant. Les embeddings du corpus sont calculés une fois par
 instance. **B, C et D importent ce module ; personne n'écrit une autre implémentation E5.**
 
-Écart actuel : B a son propre `scripts/dense_retrieval.py` (E5 + index `.npz` + packer) et D un `rift_d/retriever.py` provisoire
+*(Constat historique du 19 décembre 2026, avant l'intégration de B décrite au § 6 : le module de B ne contient plus de Dense propre ni de packer.)* Écart alors constaté : B avait son propre `scripts/dense_retrieval.py` (E5 + index `.npz` + packer) et D un `rift_d/retriever.py` provisoire
 (embeddings Ollama, Python pur). Tant qu'une parité n'est pas démontrée, ces deux modules ne sont pas équivalents au Dense de
 référence. Procédure de parité : mêmes requêtes, même machine, mêmes versions (`requirements-runtime.lock`), même corpus ; les
 identifiants et les rangs doivent être identiques et les scores et embeddings doivent respecter les tolérances du protocole
@@ -41,6 +41,8 @@ packed = pack_demonstrations(ranked, candidate_texts=..., gold_source=..., token
 
 ## 3. Compatibilité attendue avec B
 
+*(Section historique, écrite avant l'intégration : elle décrit la branche de B lue à `8981531`. L'intégration réalisée est décrite au § 6 ; le tableau ci-dessous donne la correspondance entre les anciens noms de B et les composants communs.)*
+
 Équivalence constatée sur le code de la branche B lu à `8981531` (script de comparaison jetable, non versionné) : sérialisation
 identique sur les 1 250 exemples du corpus ; `accepted_ids`, `skipped_ids`, `concatenated_text`, `token_count` et
 `demonstrations` identiques sur 300 classements aléatoires (budgets de 0 à 2 000, dont 91 essais avec candidat sauté).
@@ -52,8 +54,8 @@ identique sur les 1 250 exemples du corpus ; `accepted_ids`, `skipped_ids`, `con
 | attributs du résultat | mêmes noms ; ajouts `decisions` et `block_sha256` |
 | compteur à fournir (non branché) | `GGUFTokenCounter` |
 
-Pour B : remplacer ses imports de packer par `scripts.demo_packer`, brancher `GGUFTokenCounter`, et soit importer le Dense
-partagé, soit démontrer la parité du sien (§ 1). `run_condition_b` n'a pas à changer.
+Pour B (recommandation d'alors) : remplacer ses imports de packer par `scripts.demo_packer`, brancher `GGUFTokenCounter`, et soit importer le Dense
+partagé, soit démontrer la parité du sien (§ 1). `run_condition_b` n'a pas à changer. *(Fait depuis, avec une exception : `run_condition_b` a changé de signature, car il est remplacé par `ConditionBPipeline`, voir § 6.)*
 
 ## 4. Migration de D
 

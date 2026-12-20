@@ -32,7 +32,7 @@ La seule différence algorithmique entre B et C reste le classement : Dense seul
 | Fichier | Rôle |
 |---|---|
 | `scripts/dense_retrieval.py` | `ConditionBPipeline`, `run_condition_b`, `ConditionBError`. Compose les composants communs ; n'implémente ni encodeur, ni packer, ni sérialisation, ni comptage de tokens. La ligne de commande affiche seulement le Top 20 Dense (aucun appel LLM). |
-| `scripts/run_condition_b_validation.py` | Runner officiel de B : mêmes vues d'évaluation, même scorer, même adaptateur, même manifeste et même garde `--resume` que C (helpers de `run_condition_c_validation.py` réutilisés, pas copiés). Sortie dans `runs/condition_b/<experiment_id>/`. |
+| `scripts/run_condition_b_validation.py` | Runner officiel de B : mêmes vues d'évaluation, même scorer, même adaptateur, même manifeste et même garde `--resume` que C. Les helpers communs (chargement des requêtes, scorer, manifeste, garde de reprise, digest du modèle) sont importés de `run_condition_c_validation.py` ; en revanche le flux d'exécution (`outcome_row`, `run_queries`, `aggregate_rows`, `build_parser`, `main`, environ 175 lignes) est une **copie adaptée** de celui de C, car il code « C » en dur et le runner de C est protégé : un correctif de ce flux dans un runner doit être reporté à la main dans l'autre. Sortie dans `runs/condition_b/<experiment_id>/`. |
 | `tests/test_dense_retrieval.py` | pipeline B, séparation du gold, erreurs visibles, adaptateur réel avec seul Ollama simulé. |
 | `tests/test_run_condition_b_validation.py` | runner, manifeste, reprise, `json_valid_rate`. |
 | `tests/test_condition_b_c_parity.py` | parité B/C et non-régression des correctifs de C (`3485657`). |

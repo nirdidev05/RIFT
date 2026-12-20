@@ -20,7 +20,7 @@ from scripts import dense_retrieval as b_module
 from scripts import demo_packer, experiment_adapter
 from scripts.demo_packer import DemoPackingError, FrozenCorpusGoldStore, serialize_demo
 from scripts.dense_retrieval import ConditionBError, ConditionBPipeline
-from scripts.dense_retriever import CorpusExample, DenseResult
+from scripts.dense_retriever import CorpusExample, CorpusIntegrityError, DenseResult
 
 TEXTS = [
     "Deux voyageurs de Lyon vers Alger le 2027-02-15, budget 500 EUR",
@@ -300,7 +300,7 @@ class GoldSourceValidationTests(PipelineBase):
             )
             with self.assertRaisesRegex(DemoPackingError, "SHA-256 mismatch"):
                 FrozenCorpusGoldStore(other)
-            with self.assertRaises(Exception):
+            with self.assertRaisesRegex(CorpusIntegrityError, "SHA-256 mismatch"):
                 ConditionBPipeline.from_defaults(corpus_path=other)
 
 

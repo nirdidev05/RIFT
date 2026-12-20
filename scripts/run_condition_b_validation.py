@@ -8,11 +8,17 @@ model and the frozen GGUF available::
     var/venv-c/bin/python -m scripts.run_condition_b_validation \\
         --split validation --source-root /path/to/technique-ia-tp
 
-The contract is the one of ``scripts/run_condition_c_validation.py`` and its helpers are reused, not
-copied: same evaluation views and pinned SHA-256, same official CoalitionTravel scorer, same frozen
-generation, prompt and schema, same adapter, same run manifest and ``--resume`` guard, same
-``json_valid_rate`` rule (only ``ok`` and ``schema_invalid`` produced JSON). Only the retrieval
-differs: Dense Top 20, no BM25, no fusion.
+The contract is the one of ``scripts/run_condition_c_validation.py``: same evaluation views and
+pinned SHA-256, same official CoalitionTravel scorer, same frozen generation, prompt and schema, same
+adapter, same run manifest and ``--resume`` guard, same ``json_valid_rate`` rule (only ``ok`` and
+``schema_invalid`` produced JSON). Only the retrieval differs: Dense Top 20, no BM25, no fusion.
+
+Reuse and duplication, stated precisely: the shared helpers are imported from the condition C runner
+(loading and selection of the queries, scorer, run manifest, resume guard, model digest check, latency
+summary, retrieval-only adapter). The execution flow is NOT shared: ``outcome_row``, ``run_queries``,
+``aggregate_rows``, ``build_parser`` and ``main`` are adapted copies of their condition C counterparts,
+because those hard-code condition C and the condition C runner is protected. A later fix to the
+execution flow of one runner must therefore be applied to the other one by hand.
 
 * The frozen Dense/packing parameters are not options of this script and cannot be tuned here.
   ``--split test`` additionally requires ``--confirm-final-test``: the test split is read once, only
