@@ -89,3 +89,11 @@ toucher au test (voir le message de cadrage de D).
 8. Évaluation : mêmes requêtes et même scorer pour A à D. Validation (150) pour régler ou diagnostiquer ; test (300) lu une seule
    fois, après stabilisation. Le test de CoalitionTravel a déjà été partiellement consommé (16 blocs sur 20) lors de l'évaluation du
    modèle : à déclarer dans le rapport.
+
+## 6. Mise à jour du 20 décembre 2026 : condition B intégrée
+
+- `main` distant est à `4e307fc` (fusion de la PR n° 1, condition C au commit `c4f6b96`) ; le durcissement `3485657` du runner de C n'y figure pas encore.
+- La branche `integration/condition-b-dense` part de `3485657`, fusionne `origin/main` puis le travail de B (`feat/dense-retrieval-b`, `08ed20a`), puis l'aligne sur les composants communs : Dense partagé, `scripts/demo_packer.py`, `GGUFTokenCounter`, `FrozenCorpusGoldStore` (gold lu à la demande, SHA-256 vérifié), même adaptateur et mêmes paramètres gelés. Voir `B_IMPLEMENTATION.md`.
+- Point 1 du § 5 : le module de B n'est plus un Dense concurrent (il n'en contient plus). Points 2 : B utilise désormais le packer et le compteur communs. Point 4 : `.gitattributes` est repris de B.
+- Les points 3, 5, 6, 7 et 8 restent ouverts. En particulier aucune inférence réelle de B n'a été exécutée ; la machine de B devra aligner Ollama sur 0.40.16 et le digest `bb3ac2b9…` avant toute exécution officielle.
+- Rien n'a été poussé ni fusionné dans `main`.

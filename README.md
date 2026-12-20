@@ -1,6 +1,6 @@
 # RIFT — configuration reproductible du modèle
 
-RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Le composant Dense partagé B/C est implémenté. La condition C (BM25 + Dense + RRF, packer commun, pipeline, runner) est implémentée sous forme de code **reconstruit** sur la branche `feat/condition-c-hybrid` ; B et D restent sur leurs branches (voir `TEAM_INTEGRATION.md`).
+RIFT prépare une comparaison à quatre bras sur le même modèle CoalitionTravel : A Prompt-only, B Dense, C Hybrid BM25 + dense + RRF, D Guarded. Le composant Dense partagé B/C est implémenté. La condition C (BM25 + Dense + RRF, packer commun, pipeline, runner) est implémentée sous forme de code **reconstruit** sur la branche `feat/condition-c-hybrid` (désormais dans `main`). La condition B (Dense seul, même packer, même compteur GGUF, même adaptateur et mêmes paramètres que C) est intégrée sur la branche `integration/condition-b-dense` (voir `B_IMPLEMENTATION.md`) ; D reste sur sa branche (voir `TEAM_INTEGRATION.md`).
 
 ## Modèle épinglé
 
@@ -106,7 +106,23 @@ One optional real E5 pipeline test is available using the already cached pinned 
 RIFT_RUN_E5_DENSE_INTEGRATION=1 python3 -m unittest discover -s tests -p 'test_dense_retriever.py' -v
 ```
 
-The B implementation is not present in this checkout yet; its integration must import this same module/factory and use the same retriever instance contract. C will add BM25/RRF separately without recomputing or changing Dense results.
+Condition B (`scripts/dense_retrieval.py`) imports this same module and factory; condition C adds BM25/RRF on top of the same Dense results without recomputing or changing them.
+
+## Condition B : Dense seul (intégrée)
+
+`scripts/dense_retrieval.py` (`ConditionBPipeline`) compose le Dense partagé, le packer commun `scripts/demo_packer.py`, le compteur GGUF et l'adaptateur sans réimplémenter aucun d'eux ; la seule différence avec C est le classement (Dense seul, sans BM25 ni RRF). Détails, décisions et limites : `B_IMPLEMENTATION.md`.
+
+```bash
+# Top 20 Dense d'une requête (aucun appel LLM)
+var/venv-c/bin/python -m scripts.dense_retrieval "Deux voyageurs de Lyon vers Alger" --local-files-only
+
+# Fumée technique sans modèle (retrieval + packing, traces dans var/)
+RIFT_GGUF_PATH="/path/to/model-Q4_K_M.gguf" var/venv-c/bin/python -m scripts.run_condition_b_validation \
+    --split validation --source-root /path/to/technique-ia-tp --retrieval-only --limit 8 --output-dir var/smoke_b
+
+# Validation officielle (150 requêtes, appels réels au modèle figé) : même commande sans --retrieval-only/--limit.
+# Elle écrit run_manifest.json, results.jsonl, summary.json, retrieval_traces/ et adapter_traces/ dans runs/condition_b/<experiment_id>/.
+```
 
 ## Condition C : BM25 + Dense + RRF (code reconstruit)
 
