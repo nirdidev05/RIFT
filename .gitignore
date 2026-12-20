@@ -15,3 +15,4 @@ outputs/
 runs/
 __pycache__/
 .pytest_cache/
+results/d/diagnostic/gold_pass/rejections_*.md

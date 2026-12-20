@@ -6,14 +6,16 @@ la preuve de chaque champ en la cherchant dans la demande courante. Les exemples
 (demandes d'AUTRES utilisateurs) ne sont jamais une source valide.
 
 Statuts par champ non nul et non par défaut :
-  supported   : valeur retrouvée dans la demande (citation extraite) ;
-  unverified  : aucun contrôle déterministe possible (voyageurs, profils, dates relatives...) ;
-  unsupported : valeur absente de la demande -> champ remis à « inconnu » + clarification.
-Limite : `unverified` n'est PAS une preuve. À rapporter séparément (couverture des preuves)."""
+  supported   : le texte justifie la valeur ET son rôle (citation extraite) ;
+  unverified  : preuve partielle ou ambiguë ; la note explique pourquoi (evidence[champ]["note"]) ;
+  unsupported : valeur absente, ou contredite par la demande -> champ remis à « inconnu » + clarification.
+`unverified` n'est PAS une preuve : à rapporter séparément (couverture des preuves)."""
+import calendar
 import json
 import math
 import re
 import unicodedata
+from datetime import date, timedelta
 
 DEFAULTS = {"currency": "EUR", "direct_flight": "any"}          # défauts du schéma
 UNKNOWN_VALUE = {"excluded_suppliers": [], "profiles": [], "direct_flight": "any", "currency": "EUR"}
@@ -21,7 +23,9 @@ STRING_FIELDS = {"destination", "origin"}
 LIST_FIELDS = {"excluded_suppliers"}
 NUMERIC_FIELDS = {"budget_per_person", "indicative_budget_per_person"}
 DATE_FIELDS = {"departure_after", "arrival_before", "departure_before", "return_after", "return_before"}
-COPY_RELABEL = {"value_not_in_request", "date_not_in_request"}
+GUARD_VERSION = "d-guard-6"
+COPY_RELABEL = {"value_not_in_request", "date_not_in_request", "date_day_mismatch",
+                "date_year_mismatch", "date_not_matching_month_window", "number_not_an_amount"}
 
 # --- normalisation avec correspondance d'indices vers le texte d'origine -----------------
 
@@ -46,21 +50,26 @@ def norm(s):
     return _norm_map(str(s))[0].strip()
 
 
-def find_span(text, needle):
-    """Extrait de `text` (casse/accents d'origine) qui correspond à `needle`, en mots entiers."""
+def _find_spans(text, needle):
+    """[(début, fin)] de chaque occurrence de `needle` en mots entiers (casse, accents, espaces ignorés)."""
     nt, idx = _norm_map(text)
     nn = _norm_map(needle)[0].strip()
-    if not nn:
-        return None
-    start = 0
-    while True:
+    out, start = [], 0
+    while nn:
         pos = nt.find(nn, start)
         if pos < 0:
-            return None
+            break
         end = pos + len(nn)
         if (pos == 0 or not nt[pos - 1].isalnum()) and (end == len(nt) or not nt[end].isalnum()):
-            return text[idx[pos]: idx[end - 1] + 1]
+            out.append((idx[pos], idx[end - 1] + 1))
         start = pos + 1
+    return out
+
+
+def find_span(text, needle):
+    """Extrait de `text` (casse/accents d'origine) qui correspond à `needle`, en mots entiers."""
+    spans = _find_spans(text, needle)
+    return text[spans[0][0]:spans[0][1]] if spans else None
 
 
 def _span_regex(text, pattern):
@@ -70,31 +79,48 @@ def _span_regex(text, pattern):
         return None
     return text[idx[m.start()]: idx[m.end() - 1] + 1]
 
-# --- nombres (séparateurs de milliers et virgule décimale) -------------------------------
+# --- contexte de phrase ----------------------------------------------------------------------
 
-_NUM = re.compile(r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?")
-_WS = r"[\s\u00a0\u202f]"
+def _find_all(text, pattern):
+    """Occurrences d'un motif sur le texte normalisé : [(début, fin, match)] en indices du texte d'origine."""
+    nt, idx = _norm_map(text)
+    return [(idx[m.start()], idx[m.end() - 1] + 1, m) for m in re.finditer(pattern, nt) if m.end() > m.start()]
 
 
-def _parse_number(s):
-    s = re.sub(_WS, "", s)
-    seps = [i for i, c in enumerate(s) if c in ".,"]
-    if not seps:
-        return {float(s)}
+_MONTH_ABBR_END = re.compile(r"\b(?:janv|fevr|févr|avr|juil|sept|oct|nov|dec|déc|jan|feb|mar|apr|jun|jul|aug|sep)\.$", re.I)
+
+
+def _sentence(text, pos):
+    start = 0
+    for m in re.finditer(r"(?<=[.!?;])\s+|\n+", text):
+        # « 22 oct. 2028 » : le point d'une abréviation de mois ne termine pas la phrase
+        if (_MONTH_ABBR_END.search(text[max(0, m.start() - 8):m.start()])
+                and text[m.end():m.end() + 1] and (text[m.end()].isdigit() or text[m.end()].islower())):
+            continue
+        if m.end() <= pos:
+            start = m.end()
+        else:
+            return text[start:m.start()]
+    return text[start:]
+
+
+# --- montants --------------------------------------------------------------------------------
+
+# Séparateurs de milliers (espace, espace insécable, point, virgule) sans jamais scinder un nombre groupé.
+_NUM = re.compile(r"(?<![\w.,])(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?"
+                  r"|\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)(?!\d)")
+
+
+def _parse_amount(token):
+    s = re.sub(r"[ \u00a0\u202f]", "", token)
+    if s.isdigit():
+        return float(s)
+    seps = [m.start() for m in re.finditer(r"[.,]", s)]
     last = seps[-1]
-    out = {float(re.sub(r"[.,]", "", s[:last]) + "." + s[last + 1:])}
-    if all(len(g) == 3 for g in re.split(r"[.,]", s)[1:]):
-        out.add(float(re.sub(r"[.,]", "", s)))
-    return out
-
-
-def _match_values(m):
-    s = m.group(0)
-    vals = _parse_number(s)
-    if re.search(_WS, s):                       # « 3 250 » : aussi 3 et 250 séparément
-        for part in re.split(_WS + "+", s):
-            vals |= _parse_number(part)
-    return vals
+    tail = s[last + 1:]
+    if len(tail) == 3 and not s.startswith("0"):
+        return float(re.sub(r"[.,]", "", s))                 # 1.500 ou 1,500 : milliers
+    return float(re.sub(r"[.,]", "", s[:last]) + "." + tail)  # 300,50 ou 1 500,5 : décimale
 
 
 def _candidates(value):
@@ -103,85 +129,627 @@ def _candidates(value):
     if isinstance(value, (int, float)):
         return {float(value)}
     if isinstance(value, str):
-        out = set()
-        for m in _NUM.finditer(value):
-            out |= _match_values(m)
-        return out
+        return {_parse_amount(m.group(0)) for m in _NUM.finditer(value)}
     return set()
 
 
-def _ground_numeric(value, request):
-    cands = _candidates(value)
-    if not _NUM.search(request):
-        return ("unverified", None, None)       # montant en lettres : non vérifiable
-    for m in _NUM.finditer(request):
-        if any(math.isclose(a, b, abs_tol=1e-9) for a in cands for b in _match_values(m)):
-            return ("supported", None, m.group(0))
-    return ("unsupported", "value_not_in_request", None)
+_MONEY_AFTER = re.compile(r"\s{0,2}(?:€|eur(?:os?)?\b|euros?\b)", re.I)
+_MONEY_BEFORE = re.compile(r"(?:€|\beur\b|\beuros?\b)\s{0,2}$", re.I)
+_OTHER_AFTER = re.compile(r"\s{0,2}(?:\$|usd\b|dollars?\b|£|gbp\b|chf\b|francs?\b)", re.I)
+_OTHER_BEFORE = re.compile(r"(?:\$|\busd\b|£|\bgbp\b|\bchf\b)\s{0,2}$", re.I)
+_UNIT_AFTER = re.compile(
+    r"^(?:personnes?|pers\b|adultes?|enfants?|bebes?|voyageurs?|amis?|ans?\b|jours?|nuits?|semaines?|mois\b|"
+    r"bagages?|valises?|passagers?|people|persons?|adults?|children|kids|infants?|travell?ers|days?|nights?|"
+    r"weeks?|months?|years?|bags?|suitcases?|%|h\b|heures?|km\b|kg\b|(?:er|st|nd|rd|th)\b)")
+_HEDGE = re.compile(r"\bdans les (?=\d[\d .,]*\s?(?:€|eur))|\b(?:environ|approximativement|approximati[fv]e?s?|approx|autour de|a peu pres|aux alentours|"
+                    r"plus ou moins|en gros|indicati[fv]e?s?|non[- ]contraignant|about|around|roughly|"
+                    r"approximately|approximate|circa|more or less|ballpark)\b")
+_TOTAL = re.compile(r"\b(?:au total|en tout|total|totale|pour le groupe|pour tout le groupe|pour l'ensemble|"
+                    r"tous ensemble|a nous (?:deux|trois|quatre)|in total|overall|altogether|all together|"
+                    r"for the (?:whole|entire) group|between us|combined|cumule)\b")
+_PER_PERSON = re.compile(r"\b(?:par personne|par pers|par tete|par voyageur|par adulte|chacun|chacune|each|"
+                         r"per person|per head|per traveller|per traveler|per capita|a head|apiece|pp|p\.p)\b|/\s?pers")
 
-# --- dates -------------------------------------------------------------------------------
+
+_FR_UNITS = {"zero": 0, "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7,
+             "huit": 8, "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15,
+             "seize": 16, "vingt": 20, "vingts": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60}
+_FR_ALT = "|".join(sorted(list(_FR_UNITS) + ["cent", "cents", "mille", "et"], key=len, reverse=True))
+_FR_RUN = rf"\b(?:(?:{_FR_ALT})(?:[- ]+|\b))+(?=\s*(?:€|euros?\b|eur\b))"
+
+
+def _parse_fr(words):
+    total = cur = 0
+    prev = None
+    for w in words:
+        if w == "et":
+            continue
+        if w in ("cent", "cents"):
+            cur = (cur or 1) * 100
+        elif w == "mille":
+            total, cur = total + (cur or 1) * 1000, 0
+        elif w in ("vingt", "vingts") and prev == "quatre":
+            cur = cur - 4 + 80
+        else:
+            cur += _FR_UNITS[w]
+        prev = w
+    return float(total + cur)
+
+
+def _word_amounts(request):
+    out = []
+    for s, e, m in _find_all(request, _FR_RUN):
+        words = [w for w in re.split(r"[-\s]+", m.group(0).strip()) if w]
+        if words and any(w != "et" for w in words):
+            mm = _MONEY_AFTER.match(request, e)
+            out.append((_parse_fr(words), "money", s, mm.end() if mm else e))
+    return out
+
+
+def _classify_amount(text, m):
+    """-> (type, fin) avec type dans money, other_currency, nonmoney, bare ; fin inclut la devise."""
+    s, e = m.span()
+    mm = _MONEY_AFTER.match(text, e)
+    if mm:
+        return "money", mm.end()
+    if _MONEY_BEFORE.search(text[max(0, s - 12):s]):
+        return "money", e
+    om = _OTHER_AFTER.match(text, e)
+    if om:
+        return "other_currency", om.end()
+    if _OTHER_BEFORE.search(text[max(0, s - 12):s]):
+        return "other_currency", e
+    after = _norm_map(text[e:e + 30])[0]
+    before = _norm_map(text[max(0, s - 30):s])[0]
+    tok = m.group(0)
+    year_like = tok.isdigit() and 1900 <= int(tok) <= 2100
+    if ((s > 0 and text[s - 1] in "-/") or (text[e:e + 1] in ("-", "/") and text[e + 1:e + 2].isdigit())
+            or _UNIT_AFTER.match(after) or year_like
+            or re.match(rf"(?:de |of )?(?:{_M_ALL})\b", after)
+            or re.search(rf"\b(?:{_M_ALL})\s?$", before)):
+        return "nonmoney", e
+    return "bare", e
+
+
+def _ground_numeric(field, value, request):
+    cands = _candidates(value)
+    tokens = []
+    for m in _NUM.finditer(request):
+        kind, end = _classify_amount(request, m)
+        tokens.append((_parse_amount(m.group(0)), kind, m.start(), end))
+    tokens += _word_amounts(request)
+    if not tokens:
+        return ("unverified", "amount_in_words", None)
+    matches = [t for t in tokens if any(math.isclose(a, t[0], abs_tol=1e-9) for a in cands)]
+    if not matches:
+        if any(k == "money" and _TOTAL.search(norm(_sentence(request, s))) for _, k, s, _ in tokens):
+            return ("unverified", "derived_from_total_possible", None)
+        return ("unsupported", "value_not_in_request", None)
+    rank = {"money": 0, "bare": 1, "other_currency": 2, "nonmoney": 3}
+    _, kind, s, e = min(matches, key=lambda t: (rank[t[1]], t[2]))
+    quote = request[s:e]
+    if kind == "nonmoney":
+        return ("unsupported", "number_not_an_amount", None)
+    if kind == "other_currency":
+        return ("unverified", "other_currency_not_converted", quote)
+    if kind == "bare":
+        return ("unverified", "amount_without_currency", quote)
+    sent = norm(_sentence(request, s))
+    if _TOTAL.search(sent):
+        return ("unverified", "total_or_group_amount", quote)
+    hedge, per = bool(_HEDGE.search(sent)), bool(_PER_PERSON.search(sent))
+    if field == "budget_per_person":
+        if hedge:
+            return ("unsupported", "approximate_amount_in_binding_budget", None)
+        return ("supported", None, quote) if per else ("unverified", "per_person_not_stated", quote)
+    if hedge:
+        return ("supported", None, quote) if per else ("unverified", "per_person_not_stated", quote)
+    return ("unsupported", "binding_amount_in_indicative_budget", None)
+
+
+# --- dates -----------------------------------------------------------------------------------
 
 MONTH_NAMES = {"janvier": 1, "janv": 1, "january": 1, "jan": 1, "fevrier": 2, "fevr": 2,
-               "february": 2, "feb": 2, "mars": 3, "march": 3, "avril": 4, "avr": 4, "april": 4,
+               "february": 2, "feb": 2, "mars": 3, "march": 3, "mar": 3, "avril": 4, "avr": 4, "april": 4,
                "apr": 4, "mai": 5, "juin": 6, "june": 6, "jun": 6, "juillet": 7, "juil": 7,
                "july": 7, "jul": 7, "aout": 8, "august": 8, "aug": 8, "septembre": 9,
                "september": 9, "sept": 9, "sep": 9, "octobre": 10, "october": 10, "oct": 10,
                "novembre": 11, "november": 11, "nov": 11, "decembre": 12, "december": 12, "dec": 12}
+_MONTH_NUM = dict(MONTH_NAMES, may=5)
+_M_NOMAY = "|".join(sorted(MONTH_NAMES, key=len, reverse=True))
+_M_ALL = _M_NOMAY + "|may"
+_M_EN = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|apr|jun|jul|aug|sep|sept|oct|nov|dec"
+_ORD = r"(?:er|st|nd|rd|th)?"
+_DAYS = rf"\d{{1,2}}{_ORD}(?:\s*(?:,|et|and|au|a|to|-|–|until|jusqu'au)\s*(?:le\s+|the\s+|du\s+)?\d{{1,2}}{_ORD})*"
+_YEAR = (r"(?P<year>(?:19|20)\d{2})(?!\d)(?!\s*(?:€|eur|euros?|\$|usd|£|personnes?|pers\b|adults?|adultes?|"
+         r"people|travell?ers|voyageurs?))")
+_P_DM = re.compile(rf"\b(?P<days>{_DAYS})\s*(?:de\s+|of\s+|d')?(?P<month>{_M_ALL})\b\.?(?:\s+{_YEAR})?")
+_P_MD = re.compile(rf"\b(?P<month>{_M_EN}|mar)\s+(?P<day>\d{{1,2}}){_ORD}\b(?:,?\s+{_YEAR})?")
+_P_M = re.compile(rf"\b(?P<month>{_M_NOMAY})\b\.?(?:\s+{_YEAR})?")
+_P_MAY = re.compile(r"\b(?:in|of|early|late|mid|during)\s+(?P<month>may)\b(?:\s+" + _YEAR + r")?")
+_P_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_P_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+_QUAL = re.compile(r"(?:debut|fin|mi|milieu|early|late|mid|end|beginning|middle|premiere quinzaine|seconde quinzaine|"
+                   r"deuxieme quinzaine|premiere semaine|derniere semaine|first half|second half|first week|"
+                   r"last week)(?:[- ]|\s+(?:de|d'|of|the)\s*)?(?:(?:en|in|de|d'|of)\s+)?$")
 RELATIVE = re.compile(
     r"\b(demain|apres-demain|prochain|prochaine|prochains|semaine|semaines|week-end|weekend|"
     r"ce mois|tomorrow|next|tonight|today|aujourd'hui|this (week|month|weekend)|"
-    r"dans (\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix) (jour|jours|semaine|semaines|mois)|"
-    r"in (\d+|a|one|two|three|four|five|six) (day|days|week|weeks|month|months))\b")
+    r"jour d'apres|day after tomorrow|"
+    r"dans (?:\d+|[a-z]+) (?:jour|jours|semaine|semaines|mois)|"
+    r"in (?:\d+|[a-z]+) (?:day|days|week|weeks|month|months))\b")
+
+# Flexibilité autour d'une date (± N jours). La date exacte donne une fenêtre [date - N, date + N].
+_NUMWORDS = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8,
+             "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15,
+             "vingt": 20, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "seven": 7, "eight": 8,
+             "nine": 9, "ten": 10, "fifteen": 15, "twenty": 20}
+_N = r"(?P<n>\d{1,2}|" + "|".join(sorted(_NUMWORDS, key=len, reverse=True)) + r")"
+_DW = r"(?:jours?|days?)"
+_FLEX = [re.compile(p) for p in (
+    rf"plus ou moins {_N} {_DW}",
+    rf"(?:plus or minus|give or take|\+/-|±)\s*{_N} {_DW}",
+    rf"{_N} {_DW} (?:de )?(?:flexibilite|tolerance|marge)",
+    rf"(?:flexib\w+|tolerance|marge)\s+(?:de |of |by |within )?{_N} {_DW}",
+    rf"{_N} {_DW} (?:avant ou apres|avant et apres|de chaque cote|de part et d'autre|dans un sens ou dans l'autre|"
+    rf"earlier or later|before or after|either side|on either side|each way|both ways)",
+    rf"{_N} {_DW} (?:of |de )?(?:leeway|wiggle room|slack|battement)(?: (?:on|de) (?:each|either|chaque) (?:side|cote))?",
+    rf"decaler de {_N} {_DW}",
+    rf"a {_N} {_DW} pres",
+    rf"{_N} {_DW} flexibility")]
 
 
-def _months(request):
-    found = {}
-    for name, num in MONTH_NAMES.items():
-        q = _span_regex(request, rf"\b{name}\b")
-        if q:
-            found.setdefault(num, q)
-    q = _span_regex(request, r"(?<=\d )may\b|\b(?:in|of|early|late|mid) may\b")
-    if q:
-        found.setdefault(5, q)
-    for m in re.finditer(r"\b\d{4}-(\d{2})-\d{2}\b", request):
-        if 1 <= int(m.group(1)) <= 12:
-            found.setdefault(int(m.group(1)), m.group(0))
-    for m in re.finditer(r"\b\d{1,2}/(\d{1,2})(?:/\d{2,4})?\b", request):
-        if 1 <= int(m.group(1)) <= 12:
-            found.setdefault(int(m.group(1)), m.group(0))
-    return found
+def _flex_days(sentence):
+    for pattern in _FLEX:
+        m = pattern.search(norm(sentence))
+        if m:
+            n = m.group("n")
+            return int(n) if n.isdigit() else _NUMWORDS[n]
+    return None
 
 
-def _ground_date(value, request):
-    """Contrôle prudent : si la demande nomme des mois (ou des dates ISO) et aucune expression
-    relative, le mois de la valeur doit y figurer. Jour et année ne sont pas vérifiés."""
-    if not (isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
-        return ("unverified", None, None)
-    if value in request:
-        return ("supported", None, value)
-    if RELATIVE.search(norm(request)):
-        return ("unverified", None, None)
-    months = _months(request)
-    if not months:
-        return ("unverified", None, None)
-    month = int(value[5:7])
-    if month in months:
-        return ("supported", None, months[month])
-    return ("unsupported", "date_not_in_request", None)
+_WEEKDAY = (r"(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|monday|tuesday|wednesday|thursday|friday|"
+            r"saturday|sunday)\s+)?")                         # « après le jeudi 24 juin »
+_AFTER_CUE = re.compile(r"\b(?:apres|after)\s+(?:le |the |l')?" + _WEEKDAY + "$")
+_BEFORE_CUE = re.compile(r"\b(?:avant|before)\s+(?:le |the |l')?" + _WEEKDAY + "$")
+_DUR = re.compile(rf"\b(?P<n>\d{{1,3}}|a|{'|'.join(sorted(_NUMWORDS, key=len, reverse=True))})\s+"
+                  r"(?P<u>nuits?|nights?|semaines?|weeks?)\b")
+_STAY_CUE = re.compile(r"\b(?:reste\w*|sejour|stay\w*|retour|return\w*|revenons|revient\w*|rentr\w+|pour|for|apres|"
+                       r"after|plus tard|later|come back|back|lasts?|lasting|dur\w+|prevo\w+|planifi\w+|compt\w+|trip|voyage|"
+                       r"la bas|sur place|there|spend|passer|passons)\b")
 
-# --- indices de formulation pour les énumérations ----------------------------------------
 
-DIRECT_CUE = (r"\b(direct|directs|non-?stop|sans escale|sans correspondance|escale|escales|"
-              r"correspondance|correspondances|layover|stopover|connection|connections)\b")
-TRIP_ONE = r"\b(aller simple|un seul sens|sens unique|one[- ]?way|single journey|simple trajet|sans retour|pas de retour|no return)\b"
-TRIP_RT = r"\b(retour|retours|return|aller[- ]?retour|round[- ]?trip|revenir|rentrer|rentre|come back|coming back|going back)\b"
+def _years(mention, y):
+    return [mention.year] if mention.year else [y - 1, y, y + 1]
+
+
+def _anchors(x, y):
+    """[(date de base, ambigu)] d'une mention à jour unique, y compris « 02/10/2027 » (ordre non documenté)."""
+    out = []
+    if x.month is not None and x.days is not None and len(x.days) == 1:
+        pairs, amb = [(x.month, next(iter(x.days)))], False
+    elif x.ambiguous and x.readings:
+        pairs, amb = sorted(set(x.readings)), True
+    else:
+        return out
+    for yr in _years(x, y):
+        for mo, da in pairs:
+            try:
+                out.append((date(yr, mo, da), amb))
+            except ValueError:
+                pass
+    return out
+
+
+def _verdict(x, role, amb):
+    if amb:
+        return ("unverified", "numeric_date_order_undocumented", x.quote)
+    if x.year and role == "match":
+        return None
+    return ("unverified", "year_not_stated" if role == "match" else "date_role_not_stated", x.quote)
+
+
+def _derived_match(field, value, request, mentions):
+    """Dates calculées par la demande : « après le X » (X + 1 jour pour *_after) et retour = départ + durée
+    de séjour (nuits, semaines). La date de départ doit être introduite par un marqueur de départ."""
+    y, m, d = int(value[:4]), int(value[5:7]), int(value[8:10])
+    target = date(y, m, d)
+    cue, delta, note = ((_AFTER_CUE, 1, "strictly_after_offset") if field.endswith("_after")
+                        else (_BEFORE_CUE, -1, "strictly_before_offset"))
+    for x in mentions:                                   # « après le X » -> X + 1 ; « avant le X » -> X - 1
+        window = re.split(r"[.!?;\n]", _norm_map(request[max(0, x.pos - 25):x.pos])[0])[-1]
+        role = _date_role(field, request, x)
+        if not cue.search(window) or role == "conflict":
+            continue
+        for base, amb in _anchors(x, y):
+            if target == base + timedelta(days=delta):
+                return _verdict(x, role, amb) or ("supported", note, x.quote)
+    if field.startswith("return"):
+        nt = norm(request)
+        for dm in _DUR.finditer(nt):
+            if not _STAY_CUE.search(_stay_sentence(nt, dm.start())):
+                continue
+            n = dm.group("n")
+            count = int(n) if n.isdigit() else _NUMWORDS.get(n, 1)
+            days = count * (7 if dm.group("u").startswith(("sem", "week")) else 1)
+            for x in mentions:
+                if _date_role("departure_after", request, x) != "match":
+                    continue
+                for base, amb in _anchors(x, y):
+                    if target == base + timedelta(days=days):
+                        return _verdict(x, "match", amb) or ("supported", "stay_duration_arithmetic", x.quote)
+    return None
+
+
+def _stay_sentence(normalized, pos):
+    start = max(normalized.rfind(c, 0, pos) for c in ".!?;\n") + 1
+    ends = [i for i in (normalized.find(c, pos) for c in ".!?;\n") if i >= 0]
+    return normalized[start:min(ends) if ends else len(normalized)]
+
+
+def _flex_match(field, value, request, mentions):
+    """La valeur est-elle date ± N jours d'une date exacte accompagnée d'une flexibilité explicite ?"""
+    y, m, d = int(value[:4]), int(value[5:7]), int(value[8:10])
+    target = date(y, m, d)
+    for x in mentions:
+        n = _flex_days(_sentence(request, x.pos))
+        role = _date_role(field, request, x)
+        if not n or role == "conflict":
+            continue
+        for base, amb in _anchors(x, y):
+            # *_after = borne basse (date - N), *_before = borne haute (date + N), la date exacte vaut les deux
+            edge = base - timedelta(days=n) if field.endswith("_after") else base + timedelta(days=n)
+            if target == edge:
+                return _verdict(x, role, amb) or ("supported", "flexibility_window", x.quote)
+    return None
+
+
+class _Mention:
+    def __init__(self, month, days, year, qualifier, ambiguous, quote, pos, readings=(), order=()):
+        self.order = order                  # jours dans l'ordre d'écriture : « du 21 au 14 » -> (21, 14)
+        self.month, self.days, self.year = month, days, year
+        self.qualifier, self.ambiguous, self.quote, self.pos = qualifier, ambiguous, quote, pos
+        self.readings = readings            # (mois, jour) possibles d'une date numérique ambiguë
+
+
+_RETURN_MARK = re.compile(r"\b(?:retour\w*|return\w*|reven\w+|revien\w+|rentr\w+|come back|coming back|back on|back by|"
+                          r"be back|fly back|flying back|fly home|coming home|come home|get home|getting home|going home)\b")
+_OUTBOUND_MARK = re.compile(r"\b(?:depart\w*|part(?:ir\w*|ons|ant|ez|es?|s)?\b|pars\b|decoll\w+|aller\b(?![- ]?retour)|"
+                            r"leav\w+|outbound|fly(?:ing)?\b(?!\s+(?:back|home))|from)\b")
+_ARRIVAL_MARK = re.compile(r"\b(?:arriv\w+|atterr\w+|land\w*)\b")
+_EXCEPTION_MARK = re.compile(r"\b(?:sauf|except\w*|hormis|but for)\b")      # date d'un sous-groupe, pas du groupe
+
+
+_RANGE_END = re.compile(r"(?:\bto|\buntil|\btill|\bthrough|\bau|\bjusqu'?(?:a|au)?|\bet le|\band the|\band)\s*"
+                        r"(?:the |le |l'|du )?$")
+
+
+_ROUND_TRIP_WORD = re.compile(r"\b(?:aller[- ]?retour|round[- ]?trip|a/r|a\.r)\b")
+
+
+def _date_role(field, request, mention):
+    """match : seul le marqueur du rôle du champ introduit la date ; conflict : seul le marqueur du rôle
+    opposé ; unknown : aucun marqueur, ou les deux (plage « du 4 au 7 août », rôle non précisé)."""
+    window = _norm_map(request[max(0, mention.pos - 40):mention.pos])[0]
+    window = re.split(r"[.!?;\n]", window)[-1]
+    window = _ROUND_TRIP_WORD.sub(" ", window)      # « aller-retour » / « round trip » : type de billet, pas un rôle
+    if _RANGE_END.search(window) and re.search(rf"\d|{_M_ALL}", window):
+        return "unknown"            # fin d'une plage « from X to Y » : départ ou séjour, le texte ne le dit pas
+    if _EXCEPTION_MARK.search(window):
+        return "unknown"
+    ret, dep, arr = (bool(_RETURN_MARK.search(window)), bool(_OUTBOUND_MARK.search(window)),
+                     bool(_ARRIVAL_MARK.search(window)))
+    if field.startswith("return"):
+        own, other = ret, dep or arr
+    elif field == "arrival_before":
+        own, other = arr or dep, ret
+    else:                                                  # une date d'arrivée n'est pas une date de départ
+        own, other = dep, ret or arr
+    if other and not own:
+        return "conflict"
+    return "match" if own and not other else "unknown"
+
+
+def _date_role_conflict(field, request, mention):
+    return _date_role(field, request, mention) == "conflict"
+
+
+def _finditer_free(pattern, nt, free):
+    """Occurrences de `pattern` qui ne chevauchent aucune date déjà prise. Un match chevauchant n'est pas
+    simplement ignoré (finditer reprendrait après lui et perdrait la date voisine : « 2028-06-02 and 30 May »)
+    mais on repart un caractère plus loin."""
+    pos = 0
+    while True:
+        m = pattern.search(nt, pos)
+        if not m:
+            return
+        if m.end() > m.start() and free(m.start(), m.end()):
+            yield m
+            pos = m.end()
+        else:
+            pos = m.start() + 1
+
+
+def _date_mentions(request):
+    nt, idx = _norm_map(request)
+    used, out = [], []
+    quote = lambda a, b: request[idx[a]: idx[b - 1] + 1]
+    free = lambda a, b: not any(a < ub and ua < b for ua, ub in used)
+
+    def add(a, b, month, days, year, qual=False, amb=False, readings=(), order=()):
+        used.append((a, b))
+        out.append(_Mention(month, days, year, qual, amb, quote(a, b), idx[a], readings, order))
+
+    for m in _P_ISO.finditer(nt):
+        if 1 <= int(m.group(2)) <= 12:
+            add(m.start(), m.end(), int(m.group(2)), frozenset({int(m.group(3))}), int(m.group(1)))
+    for m in _P_NUM.finditer(nt):
+        if not free(m.start(), m.end()):
+            continue
+        a, b = int(m.group(1)), int(m.group(2))
+        year = m.group(3) and (int(m.group(3)) if len(m.group(3)) == 4 else 2000 + int(m.group(3)))
+        if a <= 12 and b <= 12:
+            add(m.start(), m.end(), None, None, year or None, amb=True, readings=((b, a), (a, b)))
+        elif b <= 12 and 1 <= a <= 31:
+            add(m.start(), m.end(), b, frozenset({a}), year or None)
+        elif a <= 12 and 1 <= b <= 31:
+            add(m.start(), m.end(), a, frozenset({b}), year or None)
+    for m in _finditer_free(_P_DM, nt, free):
+        order = tuple(int(x) for x in re.findall(r"\d{1,2}", m.group("days")) if 1 <= int(x) <= 31)
+        add(m.start(), m.end(), _MONTH_NUM[m.group("month")], frozenset(order),
+            int(m.group("year")) if m.group("year") else None, order=order)
+    for m in _finditer_free(_P_MD, nt, free):
+        if 1 <= int(m.group("day")) <= 31:
+            add(m.start(), m.end(), _MONTH_NUM[m.group("month")], frozenset({int(m.group("day"))}),
+                int(m.group("year")) if m.group("year") else None)
+    for pattern in (_P_M, _P_MAY):
+        for m in _finditer_free(pattern, nt, free):
+            qual = bool(_QUAL.search(nt[max(0, m.start("month") - 28):m.start("month")]))
+            add(m.start(), m.end(), _MONTH_NUM[m.group("month")], None,
+                int(m.group("year")) if m.group("year") else None, qual=qual)
+    return out
+
+
+def _flexible_exact(field, request, x, mentions):
+    """Vrai si `x` est LA date exacte d'une flexibilité annoncée dans sa phrase (une seule date dans la phrase,
+    pour ne pas deviner laquelle est flexible) : elle ne peut pas valoir directement *_after ou *_before."""
+    if field == "arrival_before" or x.days is None or len(x.days) != 1 or x.month is None:
+        return False
+    sentence = _sentence(request, x.pos)
+    if not _flex_days(sentence):
+        return False
+    return sum(1 for o in mentions if o.month is not None and _sentence(request, o.pos) == sentence) == 1
+
+
+def _bound_days(field, days, order=()):
+    """Jours acceptables d'une plage « du 6 au 12 » / « entre le 18 et le 20 » pour ce champ. Un aller-retour
+    « du 6 au 30 » donne départ = 6 et retour = 30 ; une fenêtre donne after = bas, before = haut."""
+    if len(days) < 2:
+        return days
+    lo, hi = (order[0], order[-1]) if order else (min(days), max(days))   # ordre d'écriture, même inversé
+    if field == "departure_after":
+        return {lo}
+    if field == "return_before":
+        return {hi}
+    if field in ("departure_before", "return_after"):
+        return {lo, hi}
+    return days
+
+
+def _ground_date(field, value, request):
+    """Jour, mois et année sont contrôlés quand la demande les donne. Un mois seul vaut sa fenêtre
+    (premier jour pour *_after, dernier jour sinon) ; qualificatifs (début, fin, mi-) et année omise
+    restent `unverified` avec une note, jamais `supported`."""
+    try:
+        y, m, d = int(value[:4]), int(value[5:7]), int(value[8:10])
+        date(y, m, d)
+        assert len(value) == 10
+    except (ValueError, TypeError, AssertionError):
+        return ("unsupported", "date_invalid", None)
+    relative = bool(RELATIVE.search(norm(request)))
+    mentions = _date_mentions(request)
+    flex = _flex_match(field, value, request, mentions) or _derived_match(field, value, request, mentions)
+    if flex:
+        return flex
+    amb = next((x for x in mentions if x.ambiguous and (m, d) in x.readings
+                and (x.year is None or x.year == y)), None)
+    cands = [x for x in mentions if x.month == m]
+    if not cands:
+        if amb:
+            return ("unverified", "numeric_date_order_undocumented", amb.quote)
+        if relative or any(x.ambiguous for x in mentions):
+            return ("unverified", "relative_or_ambiguous_date", None)
+        return ("unsupported", "date_not_in_request", None) if mentions else ("unverified", "no_date_expression", None)
+    supported, unverified, conflicts = None, None, []
+    for x in cands:
+        if x.year is not None and x.year != y:
+            conflicts.append("date_year_mismatch")
+            continue
+        if x.days is not None:
+            if d not in x.days:
+                conflicts.append("date_day_mismatch")
+                continue
+            if d not in _bound_days(field, x.days, x.order):
+                conflicts.append("date_role_mismatch")           # le jour est dans la plage, mais c'est l'autre borne
+                continue
+        elif x.qualifier:
+            if _date_role(field, request, x) == "conflict":
+                conflicts.append("date_role_mismatch")
+                continue
+            unverified = unverified or ("month_qualifier_convention_undocumented", x.quote)
+            continue
+        elif d != (1 if field.endswith("_after") else calendar.monthrange(y, m)[1]):
+            conflicts.append("date_not_matching_month_window")
+            continue
+        role = _date_role(field, request, x)
+        if role == "conflict":
+            conflicts.append("date_role_mismatch")
+            continue
+        if _flexible_exact(field, request, x, mentions):
+            conflicts.append("date_role_mismatch")           # « départ le 5, ±2 jours » : le bon champ vaut 3 ou 7
+            continue
+        if x.year == y and role == "match":
+            supported = supported or x.quote
+        else:
+            unverified = unverified or ("year_not_stated" if role == "match" else "date_role_not_stated", x.quote)
+    if supported:
+        return ("supported", None, supported)
+    if unverified:
+        return ("unverified", unverified[0], unverified[1])
+    if amb:
+        return ("unverified", "numeric_date_order_undocumented", amb.quote)
+    if relative:
+        return ("unverified", "relative_or_ambiguous_date", None)
+    # Le conflit de rôle est le plus informatif : la date existe bien dans la demande, mais pour un autre champ.
+    return ("unsupported", "date_role_mismatch" if "date_role_mismatch" in conflicts else conflicts[0], None)
+
+
+# --- vol direct ------------------------------------------------------------------------------
+
+_STOP = r"(?:escales?|correspondances?|stops?|stopovers?|layovers?|connections?|changes?|arrets?)"
+_STRONG = re.compile(rf"\b(?:sans (?:aucune? )?{_STOP}|pas d'{_STOP}|pas de {_STOP}|aucune {_STOP}|non-?stop|"
+                     rf"no {_STOP}|without (?:any )?{_STOP})\b")
+_AVOID = re.compile(rf"\b(?:eviter|evitez|eviterait|avoid\w*)\s+(?:les |des |any |all |the )?{_STOP}\b")
+_REFUSE = re.compile(rf"\b(?:refuse\w*|rejette\w*|pas question d'?(?:avoir )?(?:des |d')?|hors de question)\s*"
+                     rf"(?:les |des |d')?{_STOP}\b|\b{_STOP}\s+(?:are |is |sont |est )?(?:out of the question|"
+                     rf"hors de question|exclues?|interdites?|inacceptables?|not acceptable|unacceptable)\b")
+_WEAK = re.compile(r"\b(?:vols? directs?|directs?|direct flights?)\b")
+_DIRECT_NEG = re.compile(r"(?:n'est pas|pas|non|ne)\s+(?:obligatoire|necessaire|indispensable|exige|imperatif|requis)\w*|"
+                         r"pas besoin|pas necessairement|peu importe|indifferent|doesn't matter|not important|"
+                         r"not (?:required|necessary|mandatory|essential|a must|a requirement)|"
+                         r"(?:doesn't|does not|don't|do not|needn't|need not) (?:have|need) to|no need|"
+                         r"isn't (?:required|necessary)")
+_DIRECT_PREF = re.compile(r"\b(?:prefer\w*|de preference|preferable\w*|idealement|si possible|plutot|ideally|"
+                          r"if possible|would like|rather|nice to have|souhaitable|serait bien|autant)\b")
+_DIRECT_WISH = re.compile(r"\b(?:j'aimerais|on aimerait|nous aimerions|je voudrais|nous voudrions|je souhaiterais|"
+                          r"i'd like|i would like|we'd like|we would like|i want|we want)\b")
+_DIRECT_REQ = re.compile(r"\b(?:obligatoire\w*|imperatif\w*|indispensable\w*|exige\w*|impose\w*|doit etre|doivent etre|"
+                         r"il faut|uniquement|seulement|que des|strictement|absolument|a tout prix|must|required|"
+                         r"mandatory|only|essential|need(?:s)? to be|has to be|have to be|requis)\b")
+
+
+def _ground_direct(value, request):
+    cues = ([(s, e, "strong") for s, e, _ in _find_all(request, _STRONG.pattern)]
+            + [(s, e, "weak") for s, e, _ in _find_all(request, _WEAK.pattern)]
+            + [(s, e, "avoid") for s, e, _ in _find_all(request, _AVOID.pattern)]
+            + [(s, e, "refuse") for s, e, _ in _find_all(request, _REFUSE.pattern)])
+    if not cues:
+        return ("unsupported", "direct_flight_without_cue", None)
+    found = []
+    for s, e, kind in cues:
+        sent = norm(_sentence(request, s))
+        explicit_req = bool(_DIRECT_REQ.search(_DIRECT_NEG.sub(" ", sent)))
+        if kind == "refuse":
+            modality = "required"
+        elif kind == "avoid":
+            modality = "required" if explicit_req and not _DIRECT_PREF.search(sent) else "preferred"
+        elif _DIRECT_PREF.search(sent):
+            modality = "preferred"
+        elif _DIRECT_NEG.search(sent):
+            modality = "preferred" if _DIRECT_WISH.search(sent) else "any"   # souhait non obligatoire = préférence
+        elif explicit_req:
+            modality = "required"
+        else:
+            modality = "bare"
+        found.append((modality, request[s:e]))
+    for modality, quote in found:
+        if modality == value:
+            return ("supported", None, quote)
+    for modality, quote in found:
+        if modality == "bare":
+            return ("unverified", "modality_not_explicit", quote)
+    return ("unsupported", "modality_mismatch", None)
+
+
+# --- indices de formulation pour trip_type ---------------------------------------------------
+
+# « No return after 29 January », « pas de retour avant le 14/08 » : borne de date sur le retour, pas un aller simple
+_RET_BOUND = (r"(?:before|after|on|by|until|till|earlier|later|prior|from|avant|apres|le|au|d'ici|des|a partir|"
+              r"\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*)\b")
+TRIP_ONE = (r"\b(?:aller simple|un seul sens|sens unique|one[- ]?way|single (?:journey|trip|ticket|flight)|"
+            r"simple trajet|aller (?:seulement|uniquement|seul)\b|(?:seulement|uniquement) (?:l'aller|un aller)|"
+            r"only (?:the )?(?:outbound|one way)|"
+            rf"(?:sans retour|pas de retour|no return)(?!\s+{_RET_BOUND})|"
+            r"ne\s+(?:reviens|revient|revenons|reviennent|revenez|rentre|rentres|rentrons|rentrent|reviendrai|"
+            r"reviendrons)\s+pas|not (?:coming|going|flying) back|no need (?:for|to) (?:a )?return)\b")
+TRIP_RT = (r"\b(?:retours?|retourn\w*|return\w*|aller[- ]?retour|round[- ]?trip|a/r|a\.r|revenir|reviens|revient|"
+           r"revenons|reviennent|revenez|reviendrai|reviendrons|rentrer|rentre|rentres|rentrons|rentrent|"
+           r"come back|coming back|going back|be back|get back|getting back|back (?:on|in|by|before)|fly back|"
+           r"go back|head back)\b")
+_STAY = re.compile(rf"\b(?:sejour|stay|(?:\d+|a|{'|'.join(sorted(_NUMWORDS, key=len, reverse=True))})\s+"
+                   r"(?:nuits?|nights?|semaines?|weeks?(?![-\w])))\b")
+_NEG_BEFORE = re.compile(r"\b(?:pas|jamais|sans|no|not)\s+(?:d'|de |du |des |un |une |a |an |any )?"
+                         r"(?:trajet |voyage |vol |billet |trip |flight |ticket )?$")
+
+
+def _overlaps(a, b):
+    return a[0] < b[1] and b[0] < a[1]
+
+
+def _ground_trip(value, request):
+    one = _find_all(request, TRIP_ONE)
+    negated = [m for m in one if _NEG_BEFORE.search(_norm_map(request[max(0, m[0] - 30):m[0]])[0])]
+    affirmed = [m for m in one if m not in negated]
+    rt = [m for m in _find_all(request, TRIP_RT) if not any(_overlaps(m, o) for o in one)]
+    if value == "one_way":
+        if affirmed:
+            return ("supported", None, request[affirmed[0][0]:affirmed[0][1]])
+        return ("unsupported", "trip_type_contradicted" if negated else "trip_type_without_cue", None)
+    if affirmed:
+        return ("unsupported", "trip_type_contradicted", None)
+    found = rt + negated                                   # « je ne veux pas d'aller simple » vaut un aller-retour
+    if found:
+        return ("supported", None, request[found[0][0]:found[0][1]])
+    explicit = [x for x in _date_mentions(request) if x.month is not None]
+    if (any(x.days is not None and len(x.days) >= 2 for x in explicit)
+            or len({(x.month, x.days) for x in explicit}) >= 2 or _STAY.search(norm(request))):
+        return ("unverified", "return_implied_by_dates_or_stay", None)
+    return ("unsupported", "trip_type_without_cue", None)
+
+
+_ART = r"\s*(?:la |le |l'|les |the )?$"
+_ORIGIN_MARK = re.compile(r"(?:depuis|from|au depart de|departing from|leaving from|en partance de|partant de|"
+                          r"decoll\w+ (?:de |d')|part\w+ (?:de |d'|du |des )|pars (?:de |d')|depart (?:de |d')|"
+                          r"depart\s*:|origine?\s*:|origin\s*:)" + _ART)
+_DEST_MARK = re.compile(r"(?:vers|direction|a destination de|a destination d'|to|going to|flying to|travel to|"
+                        r"traveling to|trip to|pour aller a|pour aller en|rejoindre|arrivee\s*:|destination\s*:)" + _ART)
+
+
+def _place_role(text, s, e):
+    """Rôle que le texte donne à l'occurrence : origin, destination ou None (non indiqué)."""
+    window = _norm_map(text[max(0, s - 40):s])[0]
+    if _ORIGIN_MARK.search(window):
+        return "origin"
+    if _DEST_MARK.search(window):
+        return "destination"
+    before, after = text[max(0, s - 8):s], text[e:e + 8]
+    if re.match(r"\s*(?:→|->|>|–|—)\s*\S", after) or re.match(r"\s+[-/]\s+\S", after):
+        return "origin"                                     # premier élément de « A → B », « A / B »
+    if re.search(r"(?:→|->|>|–|—)\s*$", before) or re.search(r"\s[-/]\s+$", before):
+        return "destination"
+    return None
+
+
+def _ground_place(field, text, spans):
+    """supported : un marqueur du bon rôle précède une occurrence ; unsupported : toutes les occurrences portent
+    le marqueur du rôle opposé ; unverified : le rôle n'est pas indiqué (la ville est là, pas son rôle)."""
+    want = "origin" if field == "origin" else "destination"
+    roles = [(_place_role(text, s, e), s, e) for s, e in spans]
+    for role, s, e in roles:
+        if role == want:
+            return ("supported", None, text[s:e])
+    if all(role is not None for role, _, _ in roles):
+        return ("unsupported", "role_mismatch_place", None)
+    return ("unverified", "place_role_not_stated", text[roles[0][1]:roles[0][2]])
 
 
 def _ground(field, value, request):
-    """-> (statut, motif de rejet, citation)."""
+    """-> (statut, motif de rejet ou note, citation)."""
     if field in STRING_FIELDS:
-        span = find_span(request, value) if isinstance(value, str) else None
-        return ("supported", None, span) if span else ("unsupported", "value_not_in_request", None)
+        spans = _find_spans(request, value) if isinstance(value, str) else []
+        if not spans:
+            return ("unsupported", "value_not_in_request", None)
+        return _ground_place(field, request, spans)
     if field in LIST_FIELDS:
         if not isinstance(value, list):
             return ("unsupported", "value_not_in_request", None)
@@ -190,16 +758,15 @@ def _ground(field, value, request):
             return ("supported", None, " | ".join(spans))
         return ("unsupported", "value_not_in_request", None)
     if field in NUMERIC_FIELDS:
-        return _ground_numeric(value, request)
+        return _ground_numeric(field, value, request)
     if field in DATE_FIELDS:
-        return _ground_date(value, request)
+        return _ground_date(field, value, request)
     if field == "direct_flight" and value in ("required", "preferred"):
-        q = _span_regex(request, DIRECT_CUE)
-        return ("supported", None, q) if q else ("unsupported", "direct_flight_without_cue", None)
+        return _ground_direct(value, request)
     if field == "trip_type":
-        q = _span_regex(request, TRIP_ONE if value == "one_way" else TRIP_RT)
-        return ("supported", None, q) if q else ("unsupported", "trip_type_without_cue", None)
-    return ("unverified", None, None)           # travellers, profiles, ...
+        return _ground_trip(value, request)
+    return ("unverified", "not_checked", None)           # travellers, profiles, ...
+
 
 # --- exemples et validation --------------------------------------------------------------
 
@@ -244,9 +811,11 @@ def validate(draft, request, examples):
         status, reason, quote = _ground(field, value, request)
         if status == "supported":
             evidence[field] = {"status": "supported", "quote": quote}
+            if reason:
+                evidence[field]["note"] = reason
             accepted[field] = value
         elif status == "unverified":
-            evidence[field] = {"status": "unverified", "quote": None}
+            evidence[field] = {"status": "unverified", "quote": quote, "note": reason}
             unverified.append(field)
             accepted[field] = value
         else:
