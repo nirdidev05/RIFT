@@ -1,0 +1,171 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% RIFT -- ECAI 2025 demonstration paper (3 pages + 1 page of references)
+%%% Class: ecai.cls (official ECAI template, unmodified), single-blind variant:
+%%% the ECAI 2025 demo-track call asks for a non-anonymised paper.
+%%% Numbers in the running text and in the tables are macros generated from
+%%% the consolidated analysis by tools/make_tables.py (generated/numbers.tex).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass{ecai}
+
+\usepackage{latexsym}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{color}
+
+\input{generated/numbers.tex}
+
+%%% ---- Placeholders to complete before submission (see README_OVERLEAF.md) ----
+%%% Replace the body of each macro by \url{https://...} once the public page exists.
+%%% Nothing below is a real address: they are deliberately not URLs.
+\newcommand{\CODEURL}{\url{https://github.com/nirdidev05/RIFT}}
+\newcommand{\VIDEOURL}{}
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{RIFT: A Reproducible Testbed for Retrieval and Evidence-Based Guarding in Structured Travel Request Extraction}
+
+%%% Placeholders: replace by the real names (first names in \fnms, surname in \snm).
+\author[A]{\fnms{Walid}~\snm{Benbouta}}
+\author[A]{\fnms{Rayen}~\snm{Laarif}}
+\author[A]{\fnms{Aro}~\snm{Randriamanantena}}
+
+\address[A]{Universit\'e Claude Bernard Lyon~1, M2 Artificial Intelligence}
+
+\begin{abstract}
+Small language models can turn free-text requests into structured records, yet it is rarely measured whether retrieved demonstrations or a verification step really help. RIFT is a reproducible testbed that compares four approaches on one frozen, locally served model (a fine-tuned Qwen2.5-7B) for extracting 15 structured fields from French and English travel requests: (A)~prompt only, (B)~dense retrieval-augmented prompting, (C)~hybrid dense and BM25 retrieval with reciprocal rank fusion, and (D)~dense retrieval followed by a deterministic Guard that checks every extracted value against the request text. On \nQueries{} validation requests, prompt-only extraction is the most accurate (\emPctA\,\% exact match); retrieval does not help (B: \emPctB\,\%, C: \emPctC\,\%); the Guard raises B by \absDB{} points (\emD{} vs.\ \emB{} requests, \guardFixedQueries{} fixed, \guardBrokenQueries{} broken, exact McNemar $p=\pDB$) without closing the gap to A. The validation is only partially independent, because two families of Guard rules were designed after consulting aggregate errors. A terminal demonstration runs the four pipelines side by side and checks each run against the official records. All results come from the validation split; RIFT never opens the test split.
+\end{abstract}
+
+\end{frontmatter}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Introduction}
+
+Extracting a structured request from free text (destination, dates, number of travellers, budget, excluded suppliers) is a routine step of travel-planning assistants, and a silent mistake, such as a wrong year or a budget read as a total instead of per person, propagates to every later decision. Small open models served locally are attractive for cost and privacy, but their reliability is hard to establish. Two remedies are common: retrieval-augmented generation \citep{lewis2020rag}, here instantiated by adding retrieved, already solved examples to the prompt, and checking the output after generation. We compare them under strictly identical conditions and test their gains with paired statistics.
+
+RIFT is a testbed and demonstration built around one question: \emph{to what extent do retrieval strategies and deterministic evidence-based verification improve structured information extraction from travel requests?} Our contributions are:
+\begin{itemize}[leftmargin=*,nosep]
+\item a controlled comparison of four conditions (Fig.~\ref{fig:arch}) that share the model, prompt, decoding parameters, output schema and scorer, so that only retrieval or post-processing varies;
+\item a deterministic, model-free \emph{Guard} that labels each extracted field as supported, unverified or unsupported, using only the current request as evidence;
+\item a paired statistical protocol and the full results, negative ones included;
+\item a terminal demonstration that runs the four pipelines on the same request and checks each run against the official records.
+\end{itemize}
+It targets practitioners and students who must choose between prompt-only, retrieval-augmented and verified extraction with a small model, and researchers looking for a template of a paired, reproducible evaluation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
+\caption{The four conditions as lanes through one pipeline. Grey boxes are shared and frozen; coloured boxes are the components that differ; dashed boxes are not used. D reuses B's retrieval and prompt, so its raw output is B's output.}
+\label{fig:arch}
+\end{figure*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{System architecture}
+
+All conditions use the same Qwen2.5-7B-Instruct \citep{qwen2024qwen25}, fine-tuned with QLoRA \citep{dettmers2023qlora} on the 1,250 training requests and quantised to Q4\_K\_M, served by Ollama~0.40.16 after the registered model digest has been checked, with the same prompt template (\texttt{travel-request-extraction-v3}), temperature~0, seed~0, a 4,096-token context window and the same 15-field JSON schema. Output is parsed strictly: invalid JSON or a schema violation is a failure and is never repaired.
+
+\textbf{Retrieval (B, C, D).} The corpus is the 1,250 training examples of the dataset. B performs dense retrieval \citep{karpukhin2020dpr} with multilingual-E5-base \citep{wang2024e5} and keeps the 20 most similar examples. C adds a BM25 ranking \citep{robertson2009bm25} and fuses both lists by reciprocal rank fusion with $k{=}60$ \citep{cormack2009rrf}. A common packer keeps at most five whole demonstrations within 2,000 tokens, counted with the model's own tokeniser.
+
+\textbf{Guard (D).} D reuses B's retrieval and prompt unchanged; the only difference is a deterministic validator applied after parsing. For every non-empty, non-default field, the Guard searches the \emph{current request} for evidence of both the value and its role (departure versus return date, per-person versus total budget, an excluded supplier versus a merely mentioned one) and assigns \emph{supported} (the quote is kept), \emph{unverified} (partial or ambiguous evidence: the value is kept but never counted as evidence) or \emph{unsupported} (value absent from, or contradicted by, the request). Unsupported fields are reset to the schema's ``unknown'' value and flagged for clarification; nothing is repaired or invented. The Guard (\texttt{d-guard-7}) is a pure function: it calls no model, reads no clock (the reference date is an argument), uses no randomness and never sees the reference answers. Retrieved demonstrations come from other users and are never accepted as evidence. It adds \guardMeanMs\,ms per request on average.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Experimental protocol}
+
+\textbf{Data.} We use CoalitionTravel v0.2.1: synthetic, mostly French requests generated by a rule-based builder and checked automatically, but not reviewed by a human. The 1,250 training requests are the retrieval corpus (the model was fine-tuned on the same split); the \nQueries{} validation requests (130 French, 20 English) are the only evaluation data of this paper. The fine-tuning run also monitored this validation split (loss every 50 steps, a generation check on 60 requests; early stopping was enabled but not triggered and the last checkpoint was kept), so it is not a pristine held-out set for the model. RIFT never opens the 300-request test split: its runs execute under a guard that refuses to. The frozen model had, however, already been evaluated on 240 of those requests in the CoalitionTravel project's own earlier evaluation, outside this protocol; those results are not used here.
+
+\textbf{Metrics and statistics.} A request is correct (exact match, EM) if all 15 fields equal the reference under the official scorer; we also report accuracy over the $150\times 15$ fields, and parsing failures count as errors. Conditions are compared on the same requests with the exact McNemar test on EM \citep{mcnemar1947} and a paired bootstrap 95\,\% interval of the difference (10,000 resamples, fixed seed) \citep{efron1979bootstrap}. The three contrasts among A, B and C are adjusted with Holm's method \citep{holm1979}. D was added and frozen later and is compared with B in a separate one-test family ($\alpha=0.05$); D vs.\ A and D vs.\ C are exploratory and post hoc. Each condition was run once, so the intervals reflect request sampling, not run-to-run variability, and a non-significant difference is not evidence of equivalence.
+
+\textbf{Reproducibility.} Every artefact an experiment depends on is pinned: dataset views and retrieval corpus by SHA-256, the model file by SHA-256 and its Ollama registration by digest, the encoder by revision, the Guard's code by hash, and the prompt of every request by hash. Runs are recorded in a hash-chained registry, a frozen configuration is checked before the single evaluation of a condition, and the files of A, B and C are verified byte-identical to their frozen versions. The automated test suite (637 tests, 138 of them for the Guard) passes, with 8 opt-in tests run separately; four tests that would open the test split or call the live model were excluded on purpose.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Results and discussion}
+
+\begin{table}[t]
+\caption{Official validation results ($n=\nQueries$, one run per condition). EM: exact match (count in brackets); Fields: accuracy over all fields; Wrong: wrong fields; Time: mean time per request, descriptive only.}
+\label{tab:main}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\input{generated/table_main.tex}
+\end{table}
+
+\textbf{Retrieval did not help.} Prompt-only extraction (A) is the most accurate: \emA{} of \nQueries{} requests are exact, against \emB{} for B and \emC{} for C (Table~\ref{tab:main}, Fig.~\ref{fig:em}). A beats B by \absAB{} points and C by \absAC{} points (Holm-adjusted $p=\pAB$ and $p=\pAC$, Table~\ref{tab:contrasts}); B and C do not differ significantly. The model was fine-tuned on prompts without demonstrations; we hypothesise, without having tested it, that retrieved examples perturb a prompt format it never saw in training.
+
+\begin{table}[t]
+\caption{Paired contrasts on exact match. $\Delta$: difference in percentage points; CI: paired bootstrap 95\,\%; Disc.: requests correct for the first condition only vs.\ for the second only; $p$: exact McNemar. $^a$Holm-adjusted over the three A/B/C contrasts. $^b$One confirmatory test (own family). $^c$Exploratory, post hoc, unadjusted.}
+\label{tab:contrasts}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\input{generated/table_contrasts.tex}
+\end{table}
+
+\textbf{The Guard helps B without breaking anything.} D's raw output equals B's (\emDraw{} exact), so the gain (\emD{} vs.\ \emB{} exact, \diffDBtwo{} points, paired 95\,\% CI \ciDBtwo) is due to the Guard alone: the \guardFixedQueries{} requests \fixedIds{} turn from wrong to exact and none the other way (exact McNemar $p=\pDBfour$). Three corrections come from the rule rejecting a trip type that the request never states, two from the supplier rule, and one each from the impossible-date and direct-flight rules.
+
+\textbf{But it is not a fix-all, and its significance is fragile.} D remains \absDA{} points below A (post hoc, $p=\pDA$) and does not differ from C. The Guard marks \guardSupportedPct\,\% of the \guardEvaluable{} evaluable fields as supported and \guardUnverifiedPct\,\% as unverified, and rejects \guardRejected. Of the rejected values, \guardRejectedWrong{} were wrong in the raw output and \guardRejectedCorrect{} were false rejections, both in requests that were already wrong. Only \guardDetectPct\,\% of the \guardWrongRaw{} wrong evaluable fields are flagged, and \guardSupportedWrong{} wrong values are labelled supported. Because the Guard resets but never repairs, only \fateFixed{} of the \guardRejectedWrong{} correct rejections yield a right field (the others leave a wrong value replaced by ``unknown''), and a perfect reset-only guard could repair at most \ceilB{} of B's \failB{} failing requests. Two of the \guardFixedQueries{} fixes come from the supplier rule; without them the contrast is \sensDonly{} vs.\ 0 and the exact $p=\sensP$ is no longer significant at 0.05: the direction of the effect holds, its significance does not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_em_by_condition.pdf}
+\caption{Exact match by condition on the \nQueries{} validation requests.}
+\label{fig:em}
+\end{figure}
+
+\textbf{Where the errors come from.} Temporal reasoning is the leading source of annotated error events in every condition, and the one where retrieval hurts most: \temporalA{} events for A against \temporalB, \temporalC{} and \temporalD{} for B, C and D (wrong years \yearErrA{} vs.\ \yearErrB; unresolved relative dates \relDateA{} vs.\ \relDateB, \relDateC, \relDateD). A plausible, untested explanation is that demonstrations carry absolute dates tied to other reference dates. Across conditions, \allFourCorrect{} requests are right in all four and \allFourWrong{} are wrong in all four. Latency, measured once without load control, roughly doubles with retrieval (Table~\ref{tab:main}); the longest prompt needs \maxTokC{} of the 4,096 tokens, and \parseErrors{} requests per condition fail to parse.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Demonstration}
+
+The demonstration is a terminal application (\texttt{rift\_demo.py}) that imports the RIFT pipelines read-only, so what is shown is what was evaluated. Given a validation identifier, or free text with a reference date, it runs A, B, C and D in turn and prints, for each, the retrieved and packed demonstrations, the prompt size against the 4,096-token window, the JSON output and its validity, and the Guard's decisions (counts per status, rejected fields with their reason and raw value, fields to clarify, unverified fields). A field-by-field table then compares the four outputs; an option shows the reference answer, only \emph{after} all generations. For requests of the official runs, an equivalence block compares demonstration identifiers, prompt hash and outputs (for D also the raw output and the Guard record) with the official records.
+
+Five modes fit different set-ups: \opt{check} diagnoses the environment; \opt{retrieval-only} performs real retrieval, packing and prompt construction without a model; \opt{live} generates through the local Ollama server; \opt{replay} shows the official recorded rows, always labelled as recorded; \opt{self-test} replays recorded raw outputs through the real adapter and Guard with a simulated model and is labelled as a test of the bench, not as a demonstration.
+
+The video follows three scenes, each the lowest-numbered request of a declared category rather than a hand-picked example: the first validation request (all four conditions exact); the first of the seven requests fixed by the Guard (val-0007); and the first of the ten requests that all four conditions get wrong (val-0023, a relative date resolved to the wrong day by all four, with a false rejection by the Guard). In val-0007 (reference date 2027-01-15) the French request says, in our translation, ``Hi, 3 adults and 2 children. Budget: 360 euros per person. From Vienna to Paris. The outbound leg is on 9 October.'' Only the outbound leg is dated, and the 14 other fields are identical in the four conditions: A leaves the trip type unknown, B guesses a round trip and C a one-way trip, while D starts from B's raw output, finds no cue for the trip type, rejects it and asks for clarification (Table~\ref{tab:example}). In the official Guard record, D's other fields are \emph{supported} (budget, quote ``360 euros''; origin; destination; outbound date, quote ``9 octobre'') except travellers, which is \emph{unverified} because the total 5 is not written.
+
+\begin{table}[t]
+\caption{Recorded outputs and Guard decision for val-0007. Only \texttt{trip\_type} differs across conditions; its reference value is unknown.}
+\label{tab:example}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lL{2.3cm}L{3.9cm}@{}}
+\toprule
+Cond. & \texttt{trip\_type} & Guard decision \\
+\midrule
+A & null (exact) & not applied \\
+B & round\_trip (wrong) & not applied \\
+C & one\_way (wrong) & not applied \\
+D & round\_trip $\to$ null (exact) & \emph{unsupported} (\texttt{trip\_type\_without\_cue}), clarification asked \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For these three requests, an independent comparator confirms that retrieval, packing and prompts are identical to the official runs (12 of 12 prompt hashes) and that replaying the recorded raw outputs through the adapter and the Guard reproduces every official output and Guard record.
+
+\textbf{Availability.} Code: \CODEURL. The pinned 4.7\,GB model file is not yet hosted publicly: without it, \texttt{--retrieval-only}, \texttt{--replay} and \texttt{--self-test} still run, but live generation requires its publication by the model owner.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Limitations and conclusion}
+
+\textbf{Limitations.} The validation is only partially independent: the rules for years and suppliers were designed after consulting the aggregate errors of B and C on this same validation set. The same split also monitored the model's fine-tuning (Section~3); no checkpoint was actually selected on it, but absolute scores may be optimistic, and A, whose prompt matches the fine-tuning format, may benefit most. The results rest on one fine-tuned 7B model in 4-bit quantisation, one seed, greedy decoding and one run per condition; \nQueries{} synthetic requests (mostly French, not reviewed by a human) give wide intervals and may not transfer to real requests, other languages or other models. The retrieval corpus is the model's own training split and the training prompts hold no demonstrations, so the advantage of A may not hold for a non-fine-tuned model. The Guard is lexical, tuned to the phrasings of this dataset, has low recall and was officially evaluated only on B's outputs. Error mechanisms were annotated by a single annotator (an AI assistant; all \nAnnotations{} annotations are published for audit), and the single prompt-injection case allows no robustness claim.
+
+\textbf{Conclusion.} In this setting, retrieved demonstrations did not improve a fine-tuned small model and degraded its date handling, whereas a deterministic evidence check removed part of the resulting errors without any regression. RIFT makes these comparisons reproducible and inspectable end to end. Next steps are testing non-fine-tuned models and several seeds, applying the Guard to A's outputs, and widening its evidence rules beyond the phrasings seen so far.
+
+\begin{ack}
+AI assistants (large language models) were used to develop the code and analysis scripts and to draft this paper, including the error annotation described above; the authors are responsible for its content.
+\end{ack}
+
+\bibliography{references}
+
+\end{document}

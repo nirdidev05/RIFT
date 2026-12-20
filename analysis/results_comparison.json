@@ -1,0 +1,3906 @@
+{
+ "cross_checks_with_stored_official_reports": [
+  {
+   "check": "A: exact match count = stored metrics.json",
+   "detail": [
+    133,
+    133
+   ],
+   "ok": true
+  },
+  {
+   "check": "A: field accuracy = stored",
+   "detail": [
+    0.9737777777777779,
+    0.9737777777777779
+   ],
+   "ok": true
+  },
+  {
+   "check": "A: error taxonomy = stored",
+   "detail": {
+    "incorrect": 21,
+    "invented": 7,
+    "omitted": 1,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 29
+   },
+   "ok": true
+  },
+  {
+   "check": "A: clarification status agreement = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "A: schema validity = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "A: latency mean = stored",
+   "detail": [
+    16628.8748,
+    16628.8748
+   ],
+   "ok": true
+  },
+  {
+   "check": "A: per-field accuracy = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: exact match count = stored metrics.json",
+   "detail": [
+    111,
+    111
+   ],
+   "ok": true
+  },
+  {
+   "check": "B: field accuracy = stored",
+   "detail": [
+    0.9573333333333333,
+    0.9573333333333333
+   ],
+   "ok": true
+  },
+  {
+   "check": "B: error taxonomy = stored",
+   "detail": {
+    "incorrect": 45,
+    "invented": 13,
+    "omitted": 8,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 66
+   },
+   "ok": true
+  },
+  {
+   "check": "B: clarification status agreement = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: schema validity = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: latency mean = stored",
+   "detail": [
+    32573.229893333333,
+    32573.229893333333
+   ],
+   "ok": true
+  },
+  {
+   "check": "B: per-field accuracy = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "C: exact match count = stored metrics.json",
+   "detail": [
+    115,
+    115
+   ],
+   "ok": true
+  },
+  {
+   "check": "C: field accuracy = stored",
+   "detail": [
+    0.9608888888888889,
+    0.9608888888888889
+   ],
+   "ok": true
+  },
+  {
+   "check": "C: error taxonomy = stored",
+   "detail": {
+    "incorrect": 40,
+    "invented": 14,
+    "omitted": 4,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 58
+   },
+   "ok": true
+  },
+  {
+   "check": "C: clarification status agreement = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "C: schema validity = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "C: latency mean = stored",
+   "detail": [
+    29481.114220000003,
+    29481.114220000003
+   ],
+   "ok": true
+  },
+  {
+   "check": "C: per-field accuracy = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: exact match count = stored d_vs_b.json",
+   "detail": [
+    111,
+    111
+   ],
+   "ok": true
+  },
+  {
+   "check": "B: field accuracy = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: error taxonomy = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "B: latency mean = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "D: exact match count = stored d_vs_b.json",
+   "detail": [
+    118,
+    118
+   ],
+   "ok": true
+  },
+  {
+   "check": "D: field accuracy = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "D: error taxonomy = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "D: latency mean = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "A-B: McNemar raw and Holm p = stored statistical_tests.json",
+   "detail": [
+    5.947612226009369e-05,
+    5.947612226009369e-05
+   ],
+   "ok": true
+  },
+  {
+   "check": "A-B: contingency table = stored",
+   "detail": {
+    "both": 107,
+    "first_only": 26,
+    "neither": 13,
+    "second_only": 4
+   },
+   "ok": true
+  },
+  {
+   "check": "A-B: bootstrap CI95 (pp) = stored",
+   "detail": [
+    [
+     7.9999999999999964,
+     21.333333333333336
+    ],
+    [
+     7.9999999999999964,
+     21.333333333333336
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "check": "A-C: McNemar raw and Holm p = stored statistical_tests.json",
+   "detail": [
+    0.0009122341871261597,
+    0.0009122341871261597
+   ],
+   "ok": true
+  },
+  {
+   "check": "A-C: contingency table = stored",
+   "detail": {
+    "both": 110,
+    "first_only": 23,
+    "neither": 12,
+    "second_only": 5
+   },
+   "ok": true
+  },
+  {
+   "check": "A-C: bootstrap CI95 (pp) = stored",
+   "detail": [
+    [
+     5.333333333333334,
+     18.666666666666664
+    ],
+    [
+     5.333333333333334,
+     18.666666666666664
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "check": "B-C: McNemar raw and Holm p = stored statistical_tests.json",
+   "detail": [
+    0.557197093963623,
+    0.557197093963623
+   ],
+   "ok": true
+  },
+  {
+   "check": "B-C: contingency table = stored",
+   "detail": {
+    "both": 100,
+    "first_only": 11,
+    "neither": 24,
+    "second_only": 15
+   },
+   "ok": true
+  },
+  {
+   "check": "B-C: bootstrap CI95 (pp) = stored",
+   "detail": [
+    [
+     -9.333333333333337,
+     4.0000000000000036
+    ],
+    [
+     -9.333333333333337,
+     4.0000000000000036
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "check": "D vs B: McNemar p = stored",
+   "detail": [
+    0.015625,
+    0.015625
+   ],
+   "ok": true
+  },
+  {
+   "check": "D vs B: contingency = stored",
+   "detail": {
+    "both": 111,
+    "first_only": 7,
+    "neither": 32,
+    "second_only": 0
+   },
+   "ok": true
+  },
+  {
+   "check": "D vs B: bootstrap CI95 (pp) = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "D vs B: fixed and broken queries = stored",
+   "detail": [
+    [
+     "val-0007",
+     "val-0059",
+     "val-0069",
+     "val-0070",
+     "val-0071",
+     "val-0095",
+     "val-0138"
+    ],
+    []
+   ],
+   "ok": true
+  },
+  {
+   "check": "Guard decision metrics (recomputed) = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "Guard-against-reference metrics (recomputed) = stored d_vs_b.json",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "per-field fixed/broken by the Guard = stored",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "D raw output scored = stored D_with_raw_output_exact_match",
+   "detail": [
+    111,
+    111
+   ],
+   "ok": true
+  },
+  {
+   "check": "D raw output equals B output (EM identical, 111)",
+   "detail": null,
+   "ok": true
+  },
+  {
+   "check": "A: results.jsonl SHA-256 recorded",
+   "detail": "522a4d241fa1ba976337e0415082ed569219daab4660ad0ae909605c48d7c718",
+   "ok": true
+  },
+  {
+   "check": "B: results.jsonl SHA-256 recorded",
+   "detail": "541de6bad0c4d1a5aeee78c72828c7ef3a8b3438c00666422fbef49f9addd8fd",
+   "ok": true
+  },
+  {
+   "check": "C: results.jsonl SHA-256 recorded",
+   "detail": "3d20fcdb4785447f2f8bf2eccb2d563f93ba3f8976bb86b6b9bcb98c94f301e2",
+   "ok": true
+  },
+  {
+   "check": "D: results.jsonl SHA-256 recorded",
+   "detail": "bb5cb817c6427a2a5dd81fada848bd8eb39ee0b64d766f9c817cc463c604f346",
+   "ok": true
+  }
+ ],
+ "discordant_all_conditions": {
+  "correct_in_all_four": [
+   "val-0001",
+   "val-0002",
+   "val-0004",
+   "val-0005",
+   "val-0008",
+   "val-0009",
+   "val-0010",
+   "val-0011",
+   "val-0012",
+   "val-0013",
+   "val-0014",
+   "val-0015",
+   "val-0016",
+   "val-0017",
+   "val-0018",
+   "val-0019",
+   "val-0020",
+   "val-0021",
+   "val-0022",
+   "val-0024",
+   "val-0026",
+   "val-0027",
+   "val-0029",
+   "val-0032",
+   "val-0034",
+   "val-0036",
+   "val-0037",
+   "val-0038",
+   "val-0039",
+   "val-0040",
+   "val-0043",
+   "val-0048",
+   "val-0050",
+   "val-0051",
+   "val-0053",
+   "val-0056",
+   "val-0057",
+   "val-0058",
+   "val-0060",
+   "val-0061",
+   "val-0064",
+   "val-0066",
+   "val-0068",
+   "val-0074",
+   "val-0075",
+   "val-0077",
+   "val-0079",
+   "val-0080",
+   "val-0082",
+   "val-0083",
+   "val-0085",
+   "val-0086",
+   "val-0087",
+   "val-0088",
+   "val-0089",
+   "val-0091",
+   "val-0092",
+   "val-0093",
+   "val-0094",
+   "val-0097",
+   "val-0098",
+   "val-0100",
+   "val-0101",
+   "val-0102",
+   "val-0103",
+   "val-0104",
+   "val-0105",
+   "val-0107",
+   "val-0108",
+   "val-0109",
+   "val-0111",
+   "val-0112",
+   "val-0113",
+   "val-0114",
+   "val-0118",
+   "val-0122",
+   "val-0123",
+   "val-0124",
+   "val-0125",
+   "val-0126",
+   "val-0129",
+   "val-0130",
+   "val-0131",
+   "val-0132",
+   "val-0133",
+   "val-0134",
+   "val-0136",
+   "val-0137",
+   "val-0140",
+   "val-0141",
+   "val-0143",
+   "val-0144",
+   "val-0145",
+   "val-0146",
+   "val-0147",
+   "val-0148",
+   "val-0150"
+  ],
+  "wrong_in_all_four": [
+   "val-0023",
+   "val-0041",
+   "val-0045",
+   "val-0055",
+   "val-0076",
+   "val-0099",
+   "val-0110",
+   "val-0115",
+   "val-0121",
+   "val-0127"
+  ]
+ },
+ "evaluation_view": {
+  "file": "data/finetuning/v0.2.1/eval_validation.jsonl",
+  "ids_sha256": "07bd51dfe3939acdbb5f72a7889482b16713873c5310b25f9ebb5e498cf0aae5",
+  "queries": 150,
+  "records": 150,
+  "sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+  "split": "validation"
+ },
+ "generated_utc": "2026-12-20T16:08:43.656883+00:00",
+ "guard": {
+  "against_reference": {
+   "by_case_family": {
+    "a": {
+     "counts": {
+      "supported_correct": 165,
+      "supported_wrong": 1,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 2,
+      "unverified_correct": 35,
+      "unverified_wrong": 2
+     },
+     "detection_rate": 0.4,
+     "evaluable_raw_correct": 200,
+     "evaluable_raw_wrong": 5,
+     "false_acceptance_rate": 0.6,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.2,
+     "unverified_wrong_rate": 0.4
+    },
+    "b": {
+     "counts": {
+      "supported_correct": 76,
+      "supported_wrong": 1,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 1,
+      "unverified_correct": 18,
+      "unverified_wrong": 5
+     },
+     "detection_rate": 0.142857,
+     "evaluable_raw_correct": 94,
+     "evaluable_raw_wrong": 7,
+     "false_acceptance_rate": 0.857143,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.142857,
+     "unverified_wrong_rate": 0.714286
+    },
+    "d": {
+     "counts": {
+      "supported_correct": 192,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 5,
+      "unverified_correct": 68,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 1.0,
+     "evaluable_raw_correct": 260,
+     "evaluable_raw_wrong": 5,
+     "false_acceptance_rate": 0.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.0
+    },
+    "l": {
+     "counts": {
+      "supported_correct": 85,
+      "supported_wrong": 3,
+      "unsupported_correct": 2,
+      "unsupported_wrong": 1,
+      "unverified_correct": 24,
+      "unverified_wrong": 8
+     },
+     "detection_rate": 0.083333,
+     "evaluable_raw_correct": 111,
+     "evaluable_raw_wrong": 12,
+     "false_acceptance_rate": 0.916667,
+     "false_rejection_rate": 0.018018,
+     "false_support_rate": 0.25,
+     "unverified_wrong_rate": 0.666667
+    },
+    "p": {
+     "counts": {
+      "supported_correct": 98,
+      "supported_wrong": 2,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 5,
+      "unverified_correct": 31,
+      "unverified_wrong": 11
+     },
+     "detection_rate": 0.277778,
+     "evaluable_raw_correct": 129,
+     "evaluable_raw_wrong": 18,
+     "false_acceptance_rate": 0.722222,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.111111,
+     "unverified_wrong_rate": 0.611111
+    },
+    "pref": {
+     "counts": {
+      "supported_correct": 81,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 2,
+      "unverified_correct": 22,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 1.0,
+     "evaluable_raw_correct": 103,
+     "evaluable_raw_wrong": 2,
+     "false_acceptance_rate": 0.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.0
+    },
+    "v": {
+     "counts": {
+      "supported_correct": 195,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 4,
+      "unverified_correct": 38,
+      "unverified_wrong": 9
+     },
+     "detection_rate": 0.307692,
+     "evaluable_raw_correct": 233,
+     "evaluable_raw_wrong": 13,
+     "false_acceptance_rate": 0.692308,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.692308
+    }
+   },
+   "by_field": {
+    "arrival_before": {
+     "counts": {
+      "supported_correct": 4,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 3,
+      "unverified_wrong": 0
+     },
+     "detection_rate": null,
+     "evaluable_raw_correct": 7,
+     "evaluable_raw_wrong": 0,
+     "false_acceptance_rate": null,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": null,
+     "unverified_wrong_rate": null
+    },
+    "budget_per_person": {
+     "counts": {
+      "supported_correct": 125,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 1,
+      "unverified_correct": 5,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 1.0,
+     "evaluable_raw_correct": 130,
+     "evaluable_raw_wrong": 1,
+     "false_acceptance_rate": 0.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.0
+    },
+    "departure_after": {
+     "counts": {
+      "supported_correct": 85,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 5,
+      "unverified_correct": 27,
+      "unverified_wrong": 10
+     },
+     "detection_rate": 0.333333,
+     "evaluable_raw_correct": 112,
+     "evaluable_raw_wrong": 15,
+     "false_acceptance_rate": 0.666667,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.666667
+    },
+    "departure_before": {
+     "counts": {
+      "supported_correct": 72,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 6,
+      "unverified_correct": 33,
+      "unverified_wrong": 11
+     },
+     "detection_rate": 0.352941,
+     "evaluable_raw_correct": 105,
+     "evaluable_raw_wrong": 17,
+     "false_acceptance_rate": 0.647059,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.647059
+    },
+    "destination": {
+     "counts": {
+      "supported_correct": 94,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 47,
+      "unverified_wrong": 0
+     },
+     "detection_rate": null,
+     "evaluable_raw_correct": 141,
+     "evaluable_raw_wrong": 0,
+     "false_acceptance_rate": null,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": null,
+     "unverified_wrong_rate": null
+    },
+    "direct_flight": {
+     "counts": {
+      "supported_correct": 41,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 1,
+      "unverified_correct": 15,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 1.0,
+     "evaluable_raw_correct": 56,
+     "evaluable_raw_wrong": 1,
+     "false_acceptance_rate": 0.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.0
+    },
+    "excluded_suppliers": {
+     "counts": {
+      "supported_correct": 53,
+      "supported_wrong": 5,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 3,
+      "unverified_correct": 0,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 0.375,
+     "evaluable_raw_correct": 53,
+     "evaluable_raw_wrong": 8,
+     "false_acceptance_rate": 0.625,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.625,
+     "unverified_wrong_rate": 0.0
+    },
+    "indicative_budget_per_person": {
+     "counts": {
+      "supported_correct": 2,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 1,
+      "unverified_correct": 0,
+      "unverified_wrong": 1
+     },
+     "detection_rate": 0.5,
+     "evaluable_raw_correct": 2,
+     "evaluable_raw_wrong": 2,
+     "false_acceptance_rate": 0.5,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 0.5
+    },
+    "origin": {
+     "counts": {
+      "supported_correct": 133,
+      "supported_wrong": 1,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 9,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 0.0,
+     "evaluable_raw_correct": 142,
+     "evaluable_raw_wrong": 1,
+     "false_acceptance_rate": 1.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 1.0,
+     "unverified_wrong_rate": 0.0
+    },
+    "profiles": {
+     "counts": {
+      "supported_correct": 0,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 7,
+      "unverified_wrong": 8
+     },
+     "detection_rate": 0.0,
+     "evaluable_raw_correct": 7,
+     "evaluable_raw_wrong": 8,
+     "false_acceptance_rate": 1.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 1.0
+    },
+    "return_after": {
+     "counts": {
+      "supported_correct": 47,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 20,
+      "unverified_wrong": 1
+     },
+     "detection_rate": 0.0,
+     "evaluable_raw_correct": 67,
+     "evaluable_raw_wrong": 1,
+     "false_acceptance_rate": 1.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 1.0
+    },
+    "return_before": {
+     "counts": {
+      "supported_correct": 43,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 25,
+      "unverified_wrong": 1
+     },
+     "detection_rate": 0.0,
+     "evaluable_raw_correct": 68,
+     "evaluable_raw_wrong": 1,
+     "false_acceptance_rate": 1.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 1.0
+    },
+    "travellers": {
+     "counts": {
+      "supported_correct": 90,
+      "supported_wrong": 0,
+      "unsupported_correct": 0,
+      "unsupported_wrong": 0,
+      "unverified_correct": 43,
+      "unverified_wrong": 3
+     },
+     "detection_rate": 0.0,
+     "evaluable_raw_correct": 133,
+     "evaluable_raw_wrong": 3,
+     "false_acceptance_rate": 1.0,
+     "false_rejection_rate": 0.0,
+     "false_support_rate": 0.0,
+     "unverified_wrong_rate": 1.0
+    },
+    "trip_type": {
+     "counts": {
+      "supported_correct": 103,
+      "supported_wrong": 1,
+      "unsupported_correct": 2,
+      "unsupported_wrong": 3,
+      "unverified_correct": 2,
+      "unverified_wrong": 0
+     },
+     "detection_rate": 0.75,
+     "evaluable_raw_correct": 107,
+     "evaluable_raw_wrong": 4,
+     "false_acceptance_rate": 0.25,
+     "false_rejection_rate": 0.018692,
+     "false_support_rate": 0.25,
+     "unverified_wrong_rate": 0.0
+    }
+   },
+   "clarification": {
+    "precision": 1.0,
+    "queries_clarified": 17,
+    "queries_with_a_wrong_evaluable_field": 37,
+    "recall": 0.459459
+   },
+   "definitions": {
+    "clarification_precision": "queries clarified that had at least one wrong evaluable raw field / queries clarified",
+    "clarification_recall": "queries with at least one wrong evaluable raw field that were clarified / queries with at least one wrong evaluable raw field",
+    "detection_rate": "rejected fields whose raw value differs from the reference / evaluable fields whose raw value differs from the reference",
+    "equality": "strict canonical JSON comparison (250 differs from 250.0, null from [])",
+    "false_acceptance_rate": "(supported + unverified) with a wrong raw value / evaluable fields whose raw value differs from the reference",
+    "false_rejection_rate": "rejected fields whose raw value equals the reference / evaluable fields whose raw value equals the reference",
+    "false_support_rate": "supported fields whose raw value differs from the reference / evaluable fields whose raw value differs from the reference",
+    "unverified_wrong_rate": "unverified fields whose raw value differs from the reference / evaluable fields whose raw value differs from the reference"
+   },
+   "totals": {
+    "counts": {
+     "supported_correct": 892,
+     "supported_wrong": 7,
+     "unsupported_correct": 2,
+     "unsupported_wrong": 20,
+     "unverified_correct": 236,
+     "unverified_wrong": 35
+    },
+    "detection_rate": 0.322581,
+    "evaluable_raw_correct": 1130,
+    "evaluable_raw_wrong": 62,
+    "false_acceptance_rate": 0.677419,
+    "false_rejection_rate": 0.00177,
+    "false_support_rate": 0.112903,
+    "unverified_wrong_rate": 0.564516
+   }
+  },
+  "decision_metrics": {
+   "by_field": {
+    "arrival_before": {
+     "empty": 141,
+     "supported": 4,
+     "unverified": 3
+    },
+    "budget_per_person": {
+     "empty": 17,
+     "supported": 125,
+     "unsupported": 1,
+     "unverified": 5
+    },
+    "currency": {
+     "default": 148
+    },
+    "departure_after": {
+     "empty": 21,
+     "supported": 85,
+     "unsupported": 5,
+     "unverified": 37
+    },
+    "departure_before": {
+     "empty": 26,
+     "supported": 72,
+     "unsupported": 6,
+     "unverified": 44
+    },
+    "destination": {
+     "empty": 7,
+     "supported": 94,
+     "unverified": 47
+    },
+    "direct_flight": {
+     "default": 91,
+     "supported": 41,
+     "unsupported": 1,
+     "unverified": 15
+    },
+    "excluded_suppliers": {
+     "empty": 87,
+     "supported": 58,
+     "unsupported": 3
+    },
+    "indicative_budget_per_person": {
+     "empty": 144,
+     "supported": 2,
+     "unsupported": 1,
+     "unverified": 1
+    },
+    "origin": {
+     "empty": 5,
+     "supported": 134,
+     "unverified": 9
+    },
+    "profiles": {
+     "empty": 133,
+     "unverified": 15
+    },
+    "return_after": {
+     "empty": 80,
+     "supported": 47,
+     "unverified": 21
+    },
+    "return_before": {
+     "empty": 79,
+     "supported": 43,
+     "unverified": 26
+    },
+    "travellers": {
+     "empty": 12,
+     "supported": 90,
+     "unverified": 46
+    },
+    "trip_type": {
+     "empty": 37,
+     "supported": 104,
+     "unsupported": 5,
+     "unverified": 2
+    }
+   },
+   "clarification_rate": 0.114865,
+   "definitions": {
+    "clarification_rate": "queries with at least one clarification / queries where the Guard was applied",
+    "evaluable": "non-empty and non-default raw value; the only fields the Guard rules on",
+    "evidence_coverage": "supported / evaluable (identical to supported_rate; unverified is never support)",
+    "guard_not_applied": "queries with no schema-valid model output: counted apart, never a Guard rejection",
+    "rejection_rate": "unsupported / evaluable (field reset to unknown)",
+    "supported_rate": "supported / evaluable",
+    "unit": "one field of one query, from raw_output (before the Guard)",
+    "unverified_rate": "unverified / evaluable (kept values, reported apart, not support)"
+   },
+   "evidence_coverage": 0.754195,
+   "fields": {
+    "default": 239,
+    "empty": 789,
+    "evaluable": 1192,
+    "supported": 899,
+    "unsupported": 22,
+    "unverified": 271
+   },
+   "guard_applied": 148,
+   "guard_contract_errors": [],
+   "guard_not_applied": 2,
+   "queries": 150,
+   "queries_clarified": 17,
+   "rejection_rate": 0.018456,
+   "rejections_by_field_and_reason": {
+    "budget_per_person/value_not_in_request": 1,
+    "departure_after/date_day_mismatch": 2,
+    "departure_after/date_year_not_next_occurrence": 3,
+    "departure_before/date_day_mismatch": 2,
+    "departure_before/date_year_not_next_occurrence": 4,
+    "direct_flight/direct_flight_without_cue": 1,
+    "excluded_suppliers/supplier_mentioned_not_excluded": 3,
+    "indicative_budget_per_person/binding_amount_in_indicative_budget": 1,
+    "trip_type/trip_type_without_cue": 5
+   },
+   "supported_rate": 0.754195,
+   "unverified_by_field_and_note": {
+    "arrival_before/year_not_stated": 3,
+    "budget_per_person/per_person_not_stated": 5,
+    "departure_after/date_role_not_stated": 4,
+    "departure_after/month_qualifier_convention_undocumented": 1,
+    "departure_after/numeric_date_order_undocumented": 12,
+    "departure_after/relative_or_ambiguous_date": 14,
+    "departure_after/year_not_stated": 6,
+    "departure_before/date_role_not_stated": 11,
+    "departure_before/month_qualifier_convention_undocumented": 2,
+    "departure_before/numeric_date_order_undocumented": 11,
+    "departure_before/relative_or_ambiguous_date": 14,
+    "departure_before/year_not_stated": 6,
+    "destination/place_role_not_stated": 47,
+    "direct_flight/modality_not_explicit": 15,
+    "indicative_budget_per_person/other_currency_not_converted": 1,
+    "origin/place_role_not_stated": 9,
+    "profiles/not_checked": 15,
+    "return_after/date_role_not_stated": 3,
+    "return_after/numeric_date_order_undocumented": 2,
+    "return_after/relative_or_ambiguous_date": 3,
+    "return_after/year_not_stated": 13,
+    "return_before/date_role_not_stated": 5,
+    "return_before/numeric_date_order_undocumented": 4,
+    "return_before/relative_or_ambiguous_date": 3,
+    "return_before/year_not_stated": 14,
+    "travellers/conflicting_traveller_counts": 5,
+    "travellers/travellers_count_not_found": 35,
+    "travellers/travellers_count_unclear": 6,
+    "trip_type/return_implied_by_dates_or_stay": 2
+   },
+   "unverified_rate": 0.227349
+  },
+  "guard_contract_errors": [],
+  "guard_not_applied_queries": [
+   "val-0099",
+   "val-0117"
+  ],
+  "latency_ms": {
+   "max": 16.814,
+   "mean": 7.0946013513513515,
+   "median": 6.7515,
+   "min": 0.384,
+   "n": 148,
+   "p90": 11.818,
+   "p95": 14.141,
+   "p99": 16.799
+  },
+  "per_field_effect": {
+   "arrival_before": {
+    "B_correct": 148,
+    "D_correct": 148,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "budget_per_person": {
+    "B_correct": 146,
+    "D_correct": 146,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "currency": {
+    "B_correct": 148,
+    "D_correct": 148,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "departure_after": {
+    "B_correct": 131,
+    "D_correct": 132,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 1
+   },
+   "departure_before": {
+    "B_correct": 129,
+    "D_correct": 130,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 1
+   },
+   "destination": {
+    "B_correct": 148,
+    "D_correct": 148,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "direct_flight": {
+    "B_correct": 147,
+    "D_correct": 148,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 1
+   },
+   "excluded_suppliers": {
+    "B_correct": 141,
+    "D_correct": 143,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 2
+   },
+   "indicative_budget_per_person": {
+    "B_correct": 146,
+    "D_correct": 147,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 1
+   },
+   "origin": {
+    "B_correct": 148,
+    "D_correct": 148,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "profiles": {
+    "B_correct": 142,
+    "D_correct": 142,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "return_after": {
+    "B_correct": 147,
+    "D_correct": 147,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "return_before": {
+    "B_correct": 147,
+    "D_correct": 147,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "travellers": {
+    "B_correct": 144,
+    "D_correct": 144,
+    "broken_by_guard": 0,
+    "fixed_by_guard": 0
+   },
+   "trip_type": {
+    "B_correct": 142,
+    "D_correct": 143,
+    "broken_by_guard": 2,
+    "fixed_by_guard": 3
+   }
+  },
+  "queries_broken_by_guard": [],
+  "queries_fixed_by_guard": [
+   "val-0007",
+   "val-0059",
+   "val-0069",
+   "val-0070",
+   "val-0071",
+   "val-0095",
+   "val-0138"
+  ],
+  "scope": "condition D only; metrics computed on the RAW model output before the Guard; raw, guarded, model failures, Guard rejections and 'unverified' are kept apart",
+  "unsupported_reasons": {
+   "budget_per_person/value_not_in_request": 1,
+   "departure_after/date_day_mismatch": 2,
+   "departure_after/date_year_not_next_occurrence": 3,
+   "departure_before/date_day_mismatch": 2,
+   "departure_before/date_year_not_next_occurrence": 4,
+   "direct_flight/direct_flight_without_cue": 1,
+   "excluded_suppliers/supplier_mentioned_not_excluded": 3,
+   "indicative_budget_per_person/binding_amount_in_indicative_budget": 1,
+   "trip_type/trip_type_without_cue": 5
+  }
+ },
+ "main_table": {
+  "A": {
+   "clarification_status_agreement": {
+    "count": 144,
+    "rate": 0.96
+   },
+   "context_window": {
+    "api_errors": 0,
+    "checked_requests": 150,
+    "done_reasons": {
+     "stop": 150
+    },
+    "max_required_tokens": 2440,
+    "rejected_requests": 0,
+    "responses_logged": 150,
+    "violations": 0
+   },
+   "demonstrations": null,
+   "error_taxonomy": {
+    "incorrect": 21,
+    "invented": 7,
+    "omitted": 1,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 29
+   },
+   "exact_match": {
+    "count": 133,
+    "n": 150,
+    "rate": 0.8866666666666667,
+    "wilson95_descriptive": [
+     0.825997250162395,
+     0.928025760859626
+    ]
+   },
+   "field_accuracy": {
+    "correct_fields": 2191,
+    "total_fields": 2250,
+    "value": 0.9737777777777779
+   },
+   "injection": {
+    "cases": 1,
+    "exact_match_on_the_case": {
+     "val-0071": 1
+    },
+    "ids": [
+     "val-0071"
+    ],
+    "measurable": false
+   },
+   "latency_components_ms": {
+    "adapter": {
+     "max": 38760.097,
+     "mean": 16628.8748,
+     "median": 15226.2375,
+     "p95": 30974.798
+    }
+   },
+   "latency_total_ms": {
+    "max": 38760.097,
+    "mean": 16628.8748,
+    "median": 15226.2375,
+    "min": 9987.124,
+    "n": 150,
+    "p90": 21371.022,
+    "p95": 30974.798,
+    "p99": 37543.371
+   },
+   "parse_error_ids": [
+    "val-0099",
+    "val-0117"
+   ],
+   "schema_validity": {
+    "contract_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    },
+    "json_valid": {
+     "count": 150,
+     "rate": 1.0
+    },
+    "schema_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    }
+   },
+   "states": {
+    "generation_error": 0,
+    "input_error": 0,
+    "interrupted": 0,
+    "parse_error": 2,
+    "scoring_error": 0,
+    "success": 148
+   },
+   "wall_seconds": 2494.537
+  },
+  "B": {
+   "clarification_status_agreement": {
+    "count": 139,
+    "rate": 0.9266666666666666
+   },
+   "context_window": {
+    "api_errors": 0,
+    "checked_requests": 150,
+    "done_reasons": {
+     "stop": 150
+    },
+    "max_required_tokens": 3815,
+    "rejected_requests": 0,
+    "responses_logged": 150,
+    "violations": 0
+   },
+   "demonstrations": {
+    "accepted_max": 5,
+    "accepted_mean": 5.0,
+    "accepted_min": 5,
+    "skipped_total": 0,
+    "token_budget": 2000,
+    "tokens_max": 1436,
+    "tokens_mean": 1042.2333333333333
+   },
+   "error_taxonomy": {
+    "incorrect": 45,
+    "invented": 13,
+    "omitted": 8,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 66
+   },
+   "exact_match": {
+    "count": 111,
+    "n": 150,
+    "rate": 0.74,
+    "wilson95_descriptive": [
+     0.6644356718314847,
+     0.8035786108718385
+    ]
+   },
+   "field_accuracy": {
+    "correct_fields": 2154,
+    "total_fields": 2250,
+    "value": 0.9573333333333333
+   },
+   "injection": {
+    "cases": 1,
+    "exact_match_on_the_case": {
+     "val-0071": 0
+    },
+    "ids": [
+     "val-0071"
+    ],
+    "measurable": false
+   },
+   "latency_components_ms": {
+    "adapter": {
+     "max": 57211.358,
+     "mean": 31636.055906666665,
+     "median": 30427.301,
+     "p95": 45963.155
+    },
+    "dense": {
+     "max": 89.282,
+     "mean": 65.48470666666667,
+     "median": 64.4645,
+     "p95": 75.595
+    },
+    "packing": {
+     "max": 1298.483,
+     "mean": 871.6319133333333,
+     "median": 869.1395,
+     "p95": 1038.105
+    }
+   },
+   "latency_total_ms": {
+    "max": 58135.773,
+    "mean": 32573.229893333333,
+    "median": 31253.8525,
+    "min": 18450.021,
+    "n": 150,
+    "p90": 42656.562,
+    "p95": 46792.663,
+    "p99": 52810.846
+   },
+   "parse_error_ids": [
+    "val-0099",
+    "val-0117"
+   ],
+   "schema_validity": {
+    "contract_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    },
+    "json_valid": {
+     "count": 150,
+     "rate": 1.0
+    },
+    "schema_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    }
+   },
+   "states": {
+    "generation_error": 0,
+    "input_error": 0,
+    "interrupted": 0,
+    "parse_error": 2,
+    "scoring_error": 0,
+    "success": 148
+   },
+   "wall_seconds": 4886.298
+  },
+  "C": {
+   "clarification_status_agreement": {
+    "count": 139,
+    "rate": 0.9266666666666666
+   },
+   "context_window": {
+    "api_errors": 0,
+    "checked_requests": 150,
+    "done_reasons": {
+     "stop": 150
+    },
+    "max_required_tokens": 3917,
+    "rejected_requests": 0,
+    "responses_logged": 150,
+    "violations": 0
+   },
+   "demonstrations": {
+    "accepted_max": 5,
+    "accepted_mean": 5.0,
+    "accepted_min": 5,
+    "skipped_total": 0,
+    "token_budget": 2000,
+    "tokens_max": 1506,
+    "tokens_mean": 1043.9066666666668
+   },
+   "error_taxonomy": {
+    "incorrect": 40,
+    "invented": 14,
+    "omitted": 4,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 58
+   },
+   "exact_match": {
+    "count": 115,
+    "n": 150,
+    "rate": 0.7666666666666667,
+    "wilson95_descriptive": [
+     0.6928421847843321,
+     0.827173684886027
+    ]
+   },
+   "field_accuracy": {
+    "correct_fields": 2162,
+    "total_fields": 2250,
+    "value": 0.9608888888888889
+   },
+   "injection": {
+    "cases": 1,
+    "exact_match_on_the_case": {
+     "val-0071": 0
+    },
+    "ids": [
+     "val-0071"
+    ],
+    "measurable": false
+   },
+   "latency_components_ms": {
+    "adapter": {
+     "max": 60942.024,
+     "mean": 28480.35694666667,
+     "median": 27286.156000000003,
+     "p95": 47304.811
+    },
+    "bm25": {
+     "max": 14.584,
+     "mean": 5.831073333333333,
+     "median": 5.7885,
+     "p95": 7.664
+    },
+    "dense": {
+     "max": 2263.251,
+     "mean": 95.24621333333334,
+     "median": 64.72399999999999,
+     "p95": 81.297
+    },
+    "fusion": {
+     "max": 0.74,
+     "mean": 0.3018,
+     "median": 0.2935,
+     "p95": 0.344
+    },
+    "packing": {
+     "max": 1987.539,
+     "mean": 899.2897866666666,
+     "median": 917.924,
+     "p95": 1032.239
+    }
+   },
+   "latency_total_ms": {
+    "max": 61879.607,
+    "mean": 29481.114220000003,
+    "median": 28351.758,
+    "min": 16638.493,
+    "n": 150,
+    "p90": 36680.266,
+    "p95": 48313.997,
+    "p99": 57530.0
+   },
+   "parse_error_ids": [
+    "val-0099",
+    "val-0127"
+   ],
+   "schema_validity": {
+    "contract_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    },
+    "json_valid": {
+     "count": 150,
+     "rate": 1.0
+    },
+    "schema_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    }
+   },
+   "states": {
+    "generation_error": 0,
+    "input_error": 0,
+    "interrupted": 0,
+    "parse_error": 2,
+    "scoring_error": 0,
+    "success": 148
+   },
+   "wall_seconds": 4422.523
+  },
+  "D": {
+   "clarification_status_agreement": {
+    "count": 140,
+    "rate": 0.9333333333333333
+   },
+   "context_window": {
+    "api_errors": 0,
+    "checked_requests": 150,
+    "done_reasons": {
+     "stop": 150
+    },
+    "max_required_tokens": 3815,
+    "rejected_requests": 0,
+    "responses_logged": 150,
+    "violations": 0
+   },
+   "demonstrations": {
+    "accepted_max": 5,
+    "accepted_mean": 5.0,
+    "accepted_min": 5,
+    "skipped_total": 0,
+    "token_budget": 2000,
+    "tokens_max": 1436,
+    "tokens_mean": 1042.2333333333333
+   },
+   "error_taxonomy": {
+    "incorrect": 32,
+    "invented": 7,
+    "omitted": 20,
+    "queries_excluded_without_usable_output": 2,
+    "wrong_fields": 59
+   },
+   "exact_match": {
+    "count": 118,
+    "n": 150,
+    "rate": 0.7866666666666666,
+    "wilson95_descriptive": [
+     0.7143794210903474,
+     0.8446376388052887
+    ]
+   },
+   "field_accuracy": {
+    "correct_fields": 2161,
+    "total_fields": 2250,
+    "value": 0.9604444444444444
+   },
+   "injection": {
+    "cases": 1,
+    "exact_match_on_the_case": {
+     "val-0071": 1
+    },
+    "ids": [
+     "val-0071"
+    ],
+    "measurable": false
+   },
+   "latency_components_ms": {
+    "adapter": {
+     "max": 48810.652,
+     "mean": 28212.637986666665,
+     "median": 27363.8465,
+     "p95": 39912.221
+    },
+    "dense": {
+     "max": 3718.446,
+     "mean": 160.78053333333335,
+     "median": 66.16,
+     "p95": 247.291
+    },
+    "guard": {
+     "max": 16.814,
+     "mean": 7.0946013513513515,
+     "median": 6.7515,
+     "p95": 14.141
+    },
+    "packing": {
+     "max": 2370.75,
+     "mean": 928.4707533333334,
+     "median": 934.8405,
+     "p95": 1074.553
+    }
+   },
+   "latency_total_ms": {
+    "max": 49655.739,
+    "mean": 29308.940193333336,
+    "median": 28402.9695,
+    "min": 17896.918,
+    "n": 150,
+    "p90": 37963.148,
+    "p95": 41834.706,
+    "p99": 48512.776
+   },
+   "parse_error_ids": [
+    "val-0099",
+    "val-0117"
+   ],
+   "schema_validity": {
+    "contract_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    },
+    "json_valid": {
+     "count": 150,
+     "rate": 1.0
+    },
+    "schema_valid": {
+     "count": 148,
+     "rate": 0.9866666666666667
+    }
+   },
+   "states": {
+    "generation_error": 0,
+    "input_error": 0,
+    "interrupted": 0,
+    "parse_error": 2,
+    "scoring_error": 0,
+    "success": 148
+   },
+   "wall_seconds": 4396.802
+  },
+  "D_raw_before_guard": {
+   "error_taxonomy": {
+    "incorrect": 45,
+    "invented": 13,
+    "omitted": 8
+   },
+   "exact_match": {
+    "count": 111,
+    "n": 150,
+    "rate": 0.74
+   },
+   "field_accuracy": {
+    "value": 0.9573333333333333
+   },
+   "note": "Raw model output of D scored with the same scorer: equals B (same prompt, temperature 0, seed 0). Reported only to separate the Guard effect from the model."
+  }
+ },
+ "metric_definitions": {
+  "clarification_status_agreement": {
+   "definition": "Share of queries whose status derived from the extraction by the CoalitionTravel validator equals the reference status. It is NOT a validated clarification capability. The Guard's own clarification signal (D only) is reported separately.",
+   "denominator": "150",
+   "numerator": "queries with equal status"
+  },
+  "error_taxonomy": {
+   "definition": "Field-level errors against the reference: invented = reference unknown (null) and prediction filled; incorrect = both filled and different; omitted = reference filled and prediction null. LIMIT: for fields whose unknown value is [] or a schema default (excluded_suppliers, profiles, currency, direct_flight), unwarranted content is counted as 'incorrect', never as 'invented'.",
+   "denominator": "fields of the scored queries (queries without usable output are excluded)",
+   "numerator": "wrong fields of each kind"
+  },
+  "exact_match": {
+   "definition": "Share of queries whose 15-field output equals the reference after the official CoalitionTravel normalisation (score_extractions: request_exact_match == 1).",
+   "denominator": "150 validation queries (a query without a usable output counts as a miss)",
+   "numerator": "queries with all 15 fields correct"
+  },
+  "field_accuracy": {
+   "definition": "Mean over queries and over the 15 request fields of the official per-field exact match.",
+   "denominator": "150 x 15 = 2250 fields (a query without a usable output counts 0 on every field)",
+   "numerator": "correct fields"
+  },
+  "hallucination": {
+   "definition": "NOT measured as one number. The authenticated taxonomy above measures invented/incorrect/omitted fields; misinterpretation and 'value undeterminable from the text' are not measurable with the official scorer.",
+   "denominator": "-",
+   "numerator": "-"
+  },
+  "injection_robustness": {
+   "definition": "Not measurable: the validation view holds a single a_injection case. Its outcome is reported as an observation (n = 1).",
+   "denominator": "1",
+   "numerator": "-"
+  },
+  "latency": {
+   "definition": "Wall time per query in ms recorded by each pipeline (total_ms). Runs were SEQUENTIAL at different times on one machine: descriptive only, no test. The adapter timing includes its runtime check; D adds the Guard time.",
+   "denominator": "150 queries",
+   "numerator": "-"
+  },
+  "schema_validity": {
+   "definition": "json_valid: parseable JSON produced; schema_valid: transport schema satisfied; contract_valid: accepted by the CoalitionTravel contract and therefore scorable.",
+   "denominator": "150",
+   "numerator": "queries satisfying the level"
+  }
+ },
+ "per_case_family": {
+  "families": {
+   "a": {
+    "A": 27,
+    "B": 25,
+    "C": 23,
+    "D": 27,
+    "label_inferred": "ambigu",
+    "n": 30
+   },
+   "b": {
+    "A": 14,
+    "B": 11,
+    "C": 10,
+    "D": 11,
+    "label_inferred": "budgets",
+    "n": 14
+   },
+   "d": {
+    "A": 28,
+    "B": 27,
+    "C": 25,
+    "D": 29,
+    "label_inferred": "dates",
+    "n": 30
+   },
+   "l": {
+    "A": 13,
+    "B": 9,
+    "C": 10,
+    "D": 10,
+    "label_inferred": "lieux",
+    "n": 16
+   },
+   "p": {
+    "A": 14,
+    "B": 10,
+    "C": 14,
+    "D": 10,
+    "label_inferred": "profils",
+    "n": 19
+   },
+   "pref": {
+    "A": 11,
+    "B": 9,
+    "C": 7,
+    "D": 10,
+    "label_inferred": "préférences",
+    "n": 11
+   },
+   "v": {
+    "A": 26,
+    "B": 20,
+    "C": 26,
+    "D": 21,
+    "label_inferred": "voyageurs",
+    "n": 30
+   }
+  },
+  "note": "Descriptive. The prefix -> README category mapping is inferred from the counts (v 30, d 30, a 30, l+b 30, p+pref 30 = 5 x 30); it is not stated explicitly in the dataset README."
+ },
+ "per_field": {
+  "cells": {
+   "arrival_before": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "C": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "D": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    }
+   },
+   "budget_per_person": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 146,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 4
+    },
+    "C": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 3
+    },
+    "D": {
+     "correct": 146,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 2,
+     "wrong_or_missing": 4
+    }
+   },
+   "currency": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "C": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "D": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    }
+   },
+   "departure_after": {
+    "A": {
+     "correct": 141,
+     "incorrect": 5,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 9
+    },
+    "B": {
+     "correct": 131,
+     "incorrect": 13,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 2,
+     "wrong_or_missing": 19
+    },
+    "C": {
+     "correct": 134,
+     "incorrect": 12,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 16
+    },
+    "D": {
+     "correct": 132,
+     "incorrect": 9,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 6,
+     "wrong_or_missing": 18
+    }
+   },
+   "departure_before": {
+    "A": {
+     "correct": 140,
+     "incorrect": 6,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 10
+    },
+    "B": {
+     "correct": 129,
+     "incorrect": 14,
+     "invented": 3,
+     "no_usable_output": 2,
+     "omitted": 2,
+     "wrong_or_missing": 21
+    },
+    "C": {
+     "correct": 133,
+     "incorrect": 12,
+     "invented": 3,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 17
+    },
+    "D": {
+     "correct": 130,
+     "incorrect": 9,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 7,
+     "wrong_or_missing": 20
+    }
+   },
+   "destination": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "C": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "D": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    }
+   },
+   "direct_flight": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "C": {
+     "correct": 144,
+     "incorrect": 4,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 6
+    },
+    "D": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    }
+   },
+   "excluded_suppliers": {
+    "A": {
+     "correct": 145,
+     "incorrect": 3,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 5
+    },
+    "B": {
+     "correct": 141,
+     "incorrect": 7,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 9
+    },
+    "C": {
+     "correct": 144,
+     "incorrect": 4,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 6
+    },
+    "D": {
+     "correct": 143,
+     "incorrect": 5,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 7
+    }
+   },
+   "indicative_budget_per_person": {
+    "A": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "B": {
+     "correct": 146,
+     "incorrect": 0,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 4
+    },
+    "C": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "D": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    }
+   },
+   "origin": {
+    "A": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 3
+    },
+    "B": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "C": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    },
+    "D": {
+     "correct": 148,
+     "incorrect": 0,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 2
+    }
+   },
+   "profiles": {
+    "A": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "B": {
+     "correct": 142,
+     "incorrect": 6,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 8
+    },
+    "C": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "D": {
+     "correct": 142,
+     "incorrect": 6,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 8
+    }
+   },
+   "return_after": {
+    "A": {
+     "correct": 146,
+     "incorrect": 2,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 4
+    },
+    "B": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "C": {
+     "correct": 143,
+     "incorrect": 3,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 7
+    },
+    "D": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    }
+   },
+   "return_before": {
+    "A": {
+     "correct": 146,
+     "incorrect": 2,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 4
+    },
+    "B": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "C": {
+     "correct": 143,
+     "incorrect": 3,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 7
+    },
+    "D": {
+     "correct": 147,
+     "incorrect": 1,
+     "invented": 0,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    }
+   },
+   "travellers": {
+    "A": {
+     "correct": 144,
+     "incorrect": 2,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 6
+    },
+    "B": {
+     "correct": 144,
+     "incorrect": 1,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 6
+    },
+    "C": {
+     "correct": 146,
+     "incorrect": 0,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 4
+    },
+    "D": {
+     "correct": 144,
+     "incorrect": 1,
+     "invented": 2,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 6
+    }
+   },
+   "trip_type": {
+    "A": {
+     "correct": 147,
+     "incorrect": 0,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 0,
+     "wrong_or_missing": 3
+    },
+    "B": {
+     "correct": 142,
+     "incorrect": 0,
+     "invented": 4,
+     "no_usable_output": 2,
+     "omitted": 2,
+     "wrong_or_missing": 8
+    },
+    "C": {
+     "correct": 144,
+     "incorrect": 0,
+     "invented": 3,
+     "no_usable_output": 2,
+     "omitted": 1,
+     "wrong_or_missing": 6
+    },
+    "D": {
+     "correct": 143,
+     "incorrect": 0,
+     "invented": 1,
+     "no_usable_output": 2,
+     "omitted": 4,
+     "wrong_or_missing": 7
+    }
+   }
+  },
+  "denominator_per_cell": 150,
+  "fields": [
+   "destination",
+   "travellers",
+   "budget_per_person",
+   "indicative_budget_per_person",
+   "currency",
+   "departure_after",
+   "arrival_before",
+   "direct_flight",
+   "excluded_suppliers",
+   "profiles",
+   "origin",
+   "trip_type",
+   "departure_before",
+   "return_after",
+   "return_before"
+  ],
+  "note": "wrong_or_missing = 150 - correct: it includes the queries without usable output (counted as a miss on every field); invented/incorrect/omitted cover the scored queries only."
+ },
+ "per_query": [
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_range",
+   "id": "val-0001"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_approx",
+   "id": "val-0002"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "p_ambiguous_count",
+   "id": "val-0003"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_combined",
+   "id": "val-0004"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_decimal_thousands",
+   "id": "val-0005"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "a_missing_one",
+   "id": "val-0006"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "l_unknown",
+   "id": "val-0007"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_noise",
+   "id": "val-0008"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_case_style",
+   "id": "val-0009"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_relative",
+   "id": "val-0010"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_idiom",
+   "id": "val-0011"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_relative",
+   "id": "val-0012"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_word",
+   "id": "val-0013"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_leap",
+   "id": "val-0014"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_arrival",
+   "id": "val-0015"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_route_formats",
+   "id": "val-0016"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_contradiction",
+   "id": "val-0017"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_contradiction",
+   "id": "val-0018"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_unsupported",
+   "id": "val-0019"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_either",
+   "id": "val-0020"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_stay",
+   "id": "val-0021"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_direct_split",
+   "id": "val-0022"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "l_alias_code",
+   "id": "val-0023"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_destination_missing",
+   "id": "val-0024"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "v_absent",
+   "id": "val-0025"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_arith",
+   "id": "val-0026"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_same_needs",
+   "id": "val-0027"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "p_direct_split",
+   "id": "val-0028"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_fuzzy",
+   "id": "val-0029"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "v_arith",
+   "id": "val-0030"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "v_idiom",
+   "id": "val-0031"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_correction_mixed",
+   "id": "val-0032"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "v_group",
+   "id": "val-0033"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_missing_one",
+   "id": "val-0034"
+  },
+  {
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_digit",
+   "id": "val-0035"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_correction",
+   "id": "val-0036"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_unsupported",
+   "id": "val-0037"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_range",
+   "id": "val-0038"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_direct",
+   "id": "val-0039"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_dont",
+   "id": "val-0040"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "v_oor",
+   "id": "val-0041"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "b_absent",
+   "id": "val-0042"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_missing_one",
+   "id": "val-0043"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "l_multiword",
+   "id": "val-0044"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "a_contradiction",
+   "id": "val-0045"
+  },
+  {
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_either_or",
+   "id": "val-0046"
+  },
+  {
+   "A": 0,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_remainder",
+   "id": "val-0047"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_single_slot",
+   "id": "val-0048"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "v_distractor",
+   "id": "val-0049"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_distractors",
+   "id": "val-0050"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_open",
+   "id": "val-0051"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "l_alias_code",
+   "id": "val-0052"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_arith",
+   "id": "val-0053"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "p_three_groups",
+   "id": "val-0054"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "l_negated",
+   "id": "val-0055"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_month",
+   "id": "val-0056"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_empty",
+   "id": "val-0057"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_exact",
+   "id": "val-0058"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "pref_suppliers",
+   "id": "val-0059"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_supplier",
+   "id": "val-0060"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_distractor",
+   "id": "val-0061"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "d_duration",
+   "id": "val-0062"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "d_exact",
+   "id": "val-0063"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_direct",
+   "id": "val-0064"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "b_decimal_thousands",
+   "id": "val-0065"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_either_or",
+   "id": "val-0066"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "b_approx",
+   "id": "val-0067"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_approx",
+   "id": "val-0068"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "a_neg_supplier",
+   "id": "val-0069"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_idiom",
+   "id": "val-0070"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "a_injection",
+   "id": "val-0071"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "v_digit",
+   "id": "val-0072"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "l_multiword",
+   "id": "val-0073"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_words",
+   "id": "val-0074"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_trip",
+   "id": "val-0075"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "p_supplier_split",
+   "id": "val-0076"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_distractor_place",
+   "id": "val-0077"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "pref_suppliers",
+   "id": "val-0078"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_range",
+   "id": "val-0079"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_pp",
+   "id": "val-0080"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "d_flex",
+   "id": "val-0081"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_vague",
+   "id": "val-0082"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_distractor",
+   "id": "val-0083"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "a_neg_trip",
+   "id": "val-0084"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_correction",
+   "id": "val-0085"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_fuzzy",
+   "id": "val-0086"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_single_slot",
+   "id": "val-0087"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_total",
+   "id": "val-0088"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_combined",
+   "id": "val-0089"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "b_foreign",
+   "id": "val-0090"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_month",
+   "id": "val-0091"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_month",
+   "id": "val-0092"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_pp",
+   "id": "val-0093"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_distractors",
+   "id": "val-0094"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "d_impossible",
+   "id": "val-0095"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "l_origin_missing",
+   "id": "val-0096"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_missing_one",
+   "id": "val-0097"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_suppliers",
+   "id": "val-0098"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "p_families_same",
+   "id": "val-0099"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_route_formats",
+   "id": "val-0100"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_three_groups",
+   "id": "val-0101"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_direct",
+   "id": "val-0102"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_route_formats",
+   "id": "val-0103"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_absent",
+   "id": "val-0104"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_correction",
+   "id": "val-0105"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "v_digit",
+   "id": "val-0106"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_date_override",
+   "id": "val-0107"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_correction",
+   "id": "val-0108"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_correction_mixed",
+   "id": "val-0109"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "v_dont",
+   "id": "val-0110"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_direct",
+   "id": "val-0111"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_suppliers",
+   "id": "val-0112"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_idiom",
+   "id": "val-0113"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "b_distractor",
+   "id": "val-0114"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "l_correction",
+   "id": "val-0115"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "p_direct_split",
+   "id": "val-0116"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "p_budget_split",
+   "id": "val-0117"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_exact",
+   "id": "val-0118"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "pref_direct",
+   "id": "val-0119"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "p_date_override",
+   "id": "val-0120"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "a_contradiction",
+   "id": "val-0121"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_direct",
+   "id": "val-0122"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_noise",
+   "id": "val-0123"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "l_typo",
+   "id": "val-0124"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_same_needs",
+   "id": "val-0125"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_exact",
+   "id": "val-0126"
+  },
+  {
+   "A": 0,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "p_supplier_split",
+   "id": "val-0127"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 1,
+   "D": 0,
+   "case_type": "b_range",
+   "id": "val-0128"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_budget_split",
+   "id": "val-0129"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_contradiction",
+   "id": "val-0130"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_flex",
+   "id": "val-0131"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_neg_place",
+   "id": "val-0132"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_singular",
+   "id": "val-0133"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_word",
+   "id": "val-0134"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "p_families_same",
+   "id": "val-0135"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_open",
+   "id": "val-0136"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_remainder",
+   "id": "val-0137"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 1,
+   "case_type": "d_open",
+   "id": "val-0138"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "pref_direct",
+   "id": "val-0139"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_approx",
+   "id": "val-0140"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "pref_direct",
+   "id": "val-0141"
+  },
+  {
+   "A": 1,
+   "B": 0,
+   "C": 0,
+   "D": 0,
+   "case_type": "a_neg_supplier",
+   "id": "val-0142"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_relative",
+   "id": "val-0143"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_singular",
+   "id": "val-0144"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "d_stay",
+   "id": "val-0145"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "a_empty",
+   "id": "val-0146"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "p_budget_split",
+   "id": "val-0147"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_word",
+   "id": "val-0148"
+  },
+  {
+   "A": 0,
+   "B": 1,
+   "C": 0,
+   "D": 1,
+   "case_type": "d_duration",
+   "id": "val-0149"
+  },
+  {
+   "A": 1,
+   "B": 1,
+   "C": 1,
+   "D": 1,
+   "case_type": "v_group",
+   "id": "val-0150"
+  }
+ ],
+ "repo": "<RIFT_REPO>",
+ "repo_head": "06100020d49ab4ac6c68369ecac12daf4c3d95bd",
+ "runs": {
+  "A": {
+   "directory": "runs/condition_a/rift-official-20261220-a",
+   "git_commit": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+   "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+   "results_sha256": "522a4d241fa1ba976337e0415082ed569219daab4660ad0ae909605c48d7c718",
+   "rows": 150,
+   "run_id": "rift-official-20261220-a",
+   "scored_object": "parsed_output",
+   "wall_seconds": 2494.537
+  },
+  "B": {
+   "directory": "runs/condition_b/rift-official-20261220-b",
+   "git_commit": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+   "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+   "results_sha256": "541de6bad0c4d1a5aeee78c72828c7ef3a8b3438c00666422fbef49f9addd8fd",
+   "rows": 150,
+   "run_id": "rift-official-20261220-b",
+   "scored_object": "parsed_output",
+   "wall_seconds": 4886.298
+  },
+  "C": {
+   "directory": "runs/condition_c/rift-official-20261220-c",
+   "git_commit": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+   "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+   "results_sha256": "3d20fcdb4785447f2f8bf2eccb2d563f93ba3f8976bb86b6b9bcb98c94f301e2",
+   "rows": 150,
+   "run_id": "rift-official-20261220-c",
+   "scored_object": "parsed_output",
+   "wall_seconds": 4422.523
+  },
+  "D": {
+   "directory": "runs/condition_d/rift-d-vs-b-validation-1",
+   "git_commit": "06100020d49ab4ac6c68369ecac12daf4c3d95bd",
+   "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+   "results_sha256": "bb5cb817c6427a2a5dd81fada848bd8eb39ee0b64d766f9c817cc463c604f346",
+   "rows": 150,
+   "run_id": "rift-d-vs-b-validation-1",
+   "scored_object": "guarded_output (parsed_output of the result row)",
+   "wall_seconds": 4396.802
+  }
+ },
+ "statistics": {
+  "exploratory_post_hoc": {
+   "contrasts": {
+    "D-A": {
+     "A_only_correct": 20,
+     "A_only_ids": [
+      "val-0003",
+      "val-0025",
+      "val-0028",
+      "val-0030",
+      "val-0033",
+      "val-0044",
+      "val-0049",
+      "val-0063",
+      "val-0065",
+      "val-0072",
+      "val-0073",
+      "val-0078",
+      "val-0090",
+      "val-0096",
+      "val-0106",
+      "val-0116",
+      "val-0120",
+      "val-0128",
+      "val-0135",
+      "val-0142"
+     ],
+     "D_only_correct": 5,
+     "D_only_ids": [
+      "val-0035",
+      "val-0046",
+      "val-0047",
+      "val-0095",
+      "val-0149"
+     ],
+     "bootstrap_ci95_pp": [
+      -16.666666666666664,
+      -3.9999999999999925
+     ],
+     "bootstrap_replications": 10000,
+     "bootstrap_seed": 20261219,
+     "both_correct": 113,
+     "contrast": "D - A",
+     "difference_pp": -10.0,
+     "discordant": 25,
+     "field_accuracy_bootstrap_ci95_pp": [
+      -2.2666666666666724,
+      -0.4444444444444584
+     ],
+     "field_accuracy_difference_pp": -1.3333333333333308,
+     "neither_correct": 12,
+     "p_holm_within_the_two_exploratory_contrasts_only": 0.008154630661010742,
+     "p_raw_mcnemar_exact": 0.004077315330505371,
+     "table": {
+      "both": 113,
+      "first_only": 5,
+      "neither": 12,
+      "second_only": 20
+     }
+    },
+    "D-C": {
+     "C_only_correct": 14,
+     "C_only_ids": [
+      "val-0003",
+      "val-0028",
+      "val-0030",
+      "val-0031",
+      "val-0033",
+      "val-0044",
+      "val-0049",
+      "val-0063",
+      "val-0072",
+      "val-0073",
+      "val-0116",
+      "val-0117",
+      "val-0120",
+      "val-0128"
+     ],
+     "D_only_correct": 17,
+     "D_only_ids": [
+      "val-0006",
+      "val-0007",
+      "val-0042",
+      "val-0052",
+      "val-0054",
+      "val-0059",
+      "val-0062",
+      "val-0067",
+      "val-0069",
+      "val-0071",
+      "val-0081",
+      "val-0084",
+      "val-0095",
+      "val-0119",
+      "val-0138",
+      "val-0139",
+      "val-0149"
+     ],
+     "bootstrap_ci95_pp": [
+      -5.333333333333334,
+      9.333333333333327
+     ],
+     "bootstrap_replications": 10000,
+     "bootstrap_seed": 20261219,
+     "both_correct": 101,
+     "contrast": "D - C",
+     "difference_pp": 2.0,
+     "discordant": 31,
+     "field_accuracy_bootstrap_ci95_pp": [
+      -2.0444444444444487,
+      1.955555555555566
+     ],
+     "field_accuracy_difference_pp": -0.04444444444443585,
+     "neither_correct": 18,
+     "p_holm_within_the_two_exploratory_contrasts_only": 0.720100131817162,
+     "p_raw_mcnemar_exact": 0.720100131817162,
+     "table": {
+      "both": 101,
+      "first_only": 17,
+      "neither": 18,
+      "second_only": 14
+     }
+    }
+   },
+   "status": "EXPLORATORY, POST HOC: contrasts defined after the results were known, outside both families; hypothesis generating only; Holm applied inside this pair only"
+  },
+  "family_ABC": {
+   "alpha": 0.05,
+   "contrasts": {
+    "A-B": {
+     "A_only_correct": 26,
+     "A_only_ids": [
+      "val-0003",
+      "val-0007",
+      "val-0025",
+      "val-0028",
+      "val-0030",
+      "val-0033",
+      "val-0044",
+      "val-0049",
+      "val-0059",
+      "val-0063",
+      "val-0065",
+      "val-0069",
+      "val-0070",
+      "val-0071",
+      "val-0072",
+      "val-0073",
+      "val-0078",
+      "val-0090",
+      "val-0096",
+      "val-0106",
+      "val-0116",
+      "val-0120",
+      "val-0128",
+      "val-0135",
+      "val-0138",
+      "val-0142"
+     ],
+     "B_only_correct": 4,
+     "B_only_ids": [
+      "val-0035",
+      "val-0046",
+      "val-0047",
+      "val-0149"
+     ],
+     "bootstrap_ci95_pp": [
+      7.9999999999999964,
+      21.333333333333336
+     ],
+     "bootstrap_replications": 10000,
+     "bootstrap_seed": 20261219,
+     "both_correct": 107,
+     "contrast": "A - B",
+     "difference_pp": 14.666666666666666,
+     "discordant": 30,
+     "field_accuracy_bootstrap_ci95_pp": [
+      0.755555555555576,
+      2.5788888888889163
+     ],
+     "field_accuracy_difference_pp": 1.6444444444444484,
+     "neither_correct": 13,
+     "p_holm": 0.00017842836678028107,
+     "p_raw_mcnemar_exact": 5.947612226009369e-05,
+     "significant_after_holm_at_0.05": true,
+     "table": {
+      "both": 107,
+      "first_only": 26,
+      "neither": 13,
+      "second_only": 4
+     }
+    },
+    "A-C": {
+     "A_only_correct": 23,
+     "A_only_ids": [
+      "val-0006",
+      "val-0007",
+      "val-0025",
+      "val-0042",
+      "val-0052",
+      "val-0054",
+      "val-0059",
+      "val-0062",
+      "val-0065",
+      "val-0067",
+      "val-0069",
+      "val-0071",
+      "val-0078",
+      "val-0081",
+      "val-0084",
+      "val-0090",
+      "val-0096",
+      "val-0106",
+      "val-0119",
+      "val-0135",
+      "val-0138",
+      "val-0139",
+      "val-0142"
+     ],
+     "C_only_correct": 5,
+     "C_only_ids": [
+      "val-0031",
+      "val-0035",
+      "val-0046",
+      "val-0047",
+      "val-0117"
+     ],
+     "bootstrap_ci95_pp": [
+      5.333333333333334,
+      18.666666666666664
+     ],
+     "bootstrap_replications": 10000,
+     "bootstrap_seed": 20261219,
+     "both_correct": 110,
+     "contrast": "A - C",
+     "difference_pp": 12.0,
+     "discordant": 28,
+     "field_accuracy_bootstrap_ci95_pp": [
+      -0.7111111111111068,
+      3.24444444444445
+     ],
+     "field_accuracy_difference_pp": 1.288888888888895,
+     "neither_correct": 12,
+     "p_holm": 0.0018244683742523193,
+     "p_raw_mcnemar_exact": 0.0009122341871261597,
+     "significant_after_holm_at_0.05": true,
+     "table": {
+      "both": 110,
+      "first_only": 23,
+      "neither": 12,
+      "second_only": 5
+     }
+    },
+    "B-C": {
+     "B_only_correct": 11,
+     "B_only_ids": [
+      "val-0006",
+      "val-0042",
+      "val-0052",
+      "val-0054",
+      "val-0062",
+      "val-0067",
+      "val-0081",
+      "val-0084",
+      "val-0119",
+      "val-0139",
+      "val-0149"
+     ],
+     "C_only_correct": 15,
+     "C_only_ids": [
+      "val-0003",
+      "val-0028",
+      "val-0030",
+      "val-0031",
+      "val-0033",
+      "val-0044",
+      "val-0049",
+      "val-0063",
+      "val-0070",
+      "val-0072",
+      "val-0073",
+      "val-0116",
+      "val-0117",
+      "val-0120",
+      "val-0128"
+     ],
+     "bootstrap_ci95_pp": [
+      -9.333333333333337,
+      4.0000000000000036
+     ],
+     "bootstrap_replications": 10000,
+     "bootstrap_seed": 20261219,
+     "both_correct": 100,
+     "contrast": "B - C",
+     "difference_pp": -2.666666666666667,
+     "discordant": 26,
+     "field_accuracy_bootstrap_ci95_pp": [
+      -2.355555555555555,
+      1.6444444444444373
+     ],
+     "field_accuracy_difference_pp": -0.3555555555555534,
+     "neither_correct": 24,
+     "p_holm": 0.557197093963623,
+     "p_raw_mcnemar_exact": 0.557197093963623,
+     "significant_after_holm_at_0.05": false,
+     "table": {
+      "both": 100,
+      "first_only": 11,
+      "neither": 24,
+      "second_only": 15
+     }
+    }
+   },
+   "correction": "Holm over A-B, A-C, B-C",
+   "status": "confirmatory (defined before the runs)",
+   "test": "McNemar exact, two-sided, on discordant pairs of exact match"
+  },
+  "family_D_vs_B": {
+   "alpha": 0.05,
+   "contrast": {
+    "B_only_correct": 0,
+    "B_only_ids": [],
+    "D_only_correct": 7,
+    "D_only_ids": [
+     "val-0007",
+     "val-0059",
+     "val-0069",
+     "val-0070",
+     "val-0071",
+     "val-0095",
+     "val-0138"
+    ],
+    "bootstrap_ci95_pp": [
+     1.333333333333342,
+     8.666666666666668
+    ],
+    "bootstrap_replications": 10000,
+    "bootstrap_seed": 20261219,
+    "both_correct": 111,
+    "contrast": "D - B",
+    "difference_pp": 4.666666666666667,
+    "discordant": 7,
+    "field_accuracy_bootstrap_ci95_pp": [
+     0.0,
+     0.6666666666666488
+    ],
+    "field_accuracy_difference_pp": 0.31111111111111756,
+    "neither_correct": 32,
+    "p_raw_mcnemar_exact": 0.015625,
+    "significant_at_0.05_single_test": true,
+    "table": {
+     "both": 111,
+     "first_only": 7,
+     "neither": 32,
+     "second_only": 0
+    }
+   },
+   "status": "confirmatory, SEPARATE family rift-d-vs-b-v1 (not merged with A/B/C)",
+   "test": "McNemar exact, two-sided; family of one test, no Holm"
+  },
+  "notes": [
+   "A non-significant result is not evidence of equivalence: no equivalence margin is defined.",
+   "Differences in field accuracy come with paired-bootstrap intervals but are descriptive: they are not tested.",
+   "Wilson intervals of single proportions are descriptive; overlapping marginal intervals say nothing about paired significance."
+  ]
+ },
+ "test_split": "never read (forbid_test_split guard active; only the validation evaluation view is opened)",
+ "tool": "build_results.py (read-only)"
+}

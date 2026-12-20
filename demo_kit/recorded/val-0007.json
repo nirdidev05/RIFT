@@ -1,0 +1,290 @@
+{
+ "note": "official recorded rows, read-only copies; model outputs only, no reference answer",
+ "prompt_hash": {
+  "A": "ddcf9d17c273b5f9d7769c33c7b87c08d94908025b4dbec59dac9847238b7f6c",
+  "B": "145c30b83a30255dbf097b9d7171a31fff503fc8085d90c4920909fac7ad43ba",
+  "C": "8c020b660ac9def281feeb46eafa75097c5c05ba6238edd4df3252e75574e91f",
+  "D": "145c30b83a30255dbf097b9d7171a31fff503fc8085d90c4920909fac7ad43ba"
+ },
+ "query": {
+  "case_type": "l_unknown",
+  "id": "val-0007",
+  "reference_date": "2027-01-15",
+  "text": "Coucou, 3 grands et 2 petits. Budget : 360 euros par personne. Départ : Vienne / Arrivée : Paris. L'aller se fait le 9 octobre."
+ },
+ "raw_model_response": {
+  "A": "{\"destination\":\"Paris\",\"travellers\":5,\"budget_per_person\":360,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2027-10-09\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[],\"profiles\":[],\"origin\":\"Vienne\",\"trip_type\":null,\"departure_before\":\"2027-10-09\",\"return_after\":null,\"return_before\":null}",
+  "B": "{\"destination\":\"Paris\",\"travellers\":5,\"budget_per_person\":360,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2027-10-09\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[],\"profiles\":[],\"origin\":\"Vienne\",\"trip_type\":\"round_trip\",\"departure_before\":\"2027-10-09\",\"return_after\":null,\"return_before\":null}",
+  "C": "{\"destination\":\"Paris\",\"travellers\":5,\"budget_per_person\":360,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2027-10-09\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[],\"profiles\":[],\"origin\":\"Vienne\",\"trip_type\":\"one_way\",\"departure_before\":\"2027-10-09\",\"return_after\":null,\"return_before\":null}",
+  "D": "{\"destination\":\"Paris\",\"travellers\":5,\"budget_per_person\":360,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2027-10-09\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[],\"profiles\":[],\"origin\":\"Vienne\",\"trip_type\":\"round_trip\",\"departure_before\":\"2027-10-09\",\"return_after\":null,\"return_before\":null}"
+ },
+ "rows": {
+  "A": {
+   "accepted_ids": [],
+   "adapter_latency_ms": 13322.881,
+   "adapter_status": "ok",
+   "demo_token_count": 0,
+   "error": null,
+   "id": "val-0007",
+   "latency_ms": {
+    "adapter": 13324.127,
+    "total": 13324.127
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 360,
+    "currency": "EUR",
+    "departure_after": "2027-10-09",
+    "departure_before": "2027-10-09",
+    "destination": "Paris",
+    "direct_flight": "any",
+    "excluded_suppliers": [],
+    "indicative_budget_per_person": null,
+    "origin": "Vienne",
+    "profiles": [],
+    "return_after": null,
+    "return_before": null,
+    "travellers": 5,
+    "trip_type": null
+   },
+   "reference_date": "2027-01-15",
+   "schema_valid": true,
+   "status": "success",
+   "status_detail": null,
+   "validation_errors": []
+  },
+  "B": {
+   "accepted_ids": [
+    "train-0500",
+    "train-1178",
+    "train-0221",
+    "train-0252",
+    "train-0210"
+   ],
+   "adapter_latency_ms": 28473.885,
+   "adapter_status": "ok",
+   "demo_block_sha256": "476285ade4bcc7f77bb26cebd53a367122974d91d1bed8cb17a0b8fa5227cb09",
+   "demo_token_count": 1027,
+   "dense_hits": 20,
+   "error": null,
+   "id": "val-0007",
+   "latency_ms": {
+    "adapter": 28475.566,
+    "dense": 57.074,
+    "packing": 1007.441,
+    "total": 29540.14
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 360,
+    "currency": "EUR",
+    "departure_after": "2027-10-09",
+    "departure_before": "2027-10-09",
+    "destination": "Paris",
+    "direct_flight": "any",
+    "excluded_suppliers": [],
+    "indicative_budget_per_person": null,
+    "origin": "Vienne",
+    "profiles": [],
+    "return_after": null,
+    "return_before": null,
+    "travellers": 5,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2027-01-15",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "validation_errors": []
+  },
+  "C": {
+   "accepted_ids": [
+    "train-0500",
+    "train-0221",
+    "train-1133",
+    "train-0027",
+    "train-1004"
+   ],
+   "adapter_latency_ms": 16715.62,
+   "adapter_status": "ok",
+   "bm25_hits": 20,
+   "demo_block_sha256": "d82e3349a39f22653a264c5f374e64d99fad940224280e5cc24196f12dbb10ee",
+   "demo_token_count": 921,
+   "dense_hits": 20,
+   "error": null,
+   "fused_candidates": 37,
+   "id": "val-0007",
+   "latency_ms": {
+    "adapter": 16716.715,
+    "bm25": 4.32,
+    "dense": 55.809,
+    "fusion": 0.319,
+    "packing": 910.314,
+    "total": 17687.565
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 360,
+    "currency": "EUR",
+    "departure_after": "2027-10-09",
+    "departure_before": "2027-10-09",
+    "destination": "Paris",
+    "direct_flight": "any",
+    "excluded_suppliers": [],
+    "indicative_budget_per_person": null,
+    "origin": "Vienne",
+    "profiles": [],
+    "return_after": null,
+    "return_before": null,
+    "travellers": 5,
+    "trip_type": "one_way"
+   },
+   "reference_date": "2027-01-15",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "validation_errors": []
+  },
+  "D": {
+   "accepted_ids": [
+    "train-0500",
+    "train-1178",
+    "train-0221",
+    "train-0252",
+    "train-0210"
+   ],
+   "adapter_latency_ms": 17230.498,
+   "adapter_status": "ok",
+   "demo_block_sha256": "476285ade4bcc7f77bb26cebd53a367122974d91d1bed8cb17a0b8fa5227cb09",
+   "demo_token_count": 1027,
+   "dense_hits": 20,
+   "error": null,
+   "guard": {
+    "clarify": [
+     "trip_type"
+    ],
+    "contract_errors": [],
+    "evidence": {
+     "budget_per_person": {
+      "quote": "360 euros",
+      "status": "supported"
+     },
+     "departure_after": {
+      "quote": "9 octobre.",
+      "status": "supported"
+     },
+     "departure_before": {
+      "quote": "9 octobre.",
+      "status": "supported"
+     },
+     "destination": {
+      "quote": "Paris",
+      "status": "supported"
+     },
+     "origin": {
+      "quote": "Vienne",
+      "status": "supported"
+     },
+     "travellers": {
+      "note": "travellers_count_not_found",
+      "quote": null,
+      "status": "unverified"
+     }
+    },
+    "field_status": {
+     "arrival_before": "empty",
+     "budget_per_person": "supported",
+     "currency": "default",
+     "departure_after": "supported",
+     "departure_before": "supported",
+     "destination": "supported",
+     "direct_flight": "default",
+     "excluded_suppliers": "empty",
+     "indicative_budget_per_person": "empty",
+     "origin": "supported",
+     "profiles": "empty",
+     "return_after": "empty",
+     "return_before": "empty",
+     "travellers": "unverified",
+     "trip_type": "unsupported"
+    },
+    "guard_version": "d-guard-7",
+    "invariant_violations": [],
+    "rejected": {
+     "trip_type": "trip_type_without_cue"
+    },
+    "unverified": [
+     "travellers"
+    ]
+   },
+   "guard_applied": true,
+   "id": "val-0007",
+   "latency_ms": {
+    "adapter": 17231.723,
+    "dense": 53.819,
+    "guard": 4.267,
+    "packing": 940.834,
+    "total": 18230.685
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 360,
+    "currency": "EUR",
+    "departure_after": "2027-10-09",
+    "departure_before": "2027-10-09",
+    "destination": "Paris",
+    "direct_flight": "any",
+    "excluded_suppliers": [],
+    "indicative_budget_per_person": null,
+    "origin": "Vienne",
+    "profiles": [],
+    "return_after": null,
+    "return_before": null,
+    "travellers": 5,
+    "trip_type": null
+   },
+   "raw_output": {
+    "arrival_before": null,
+    "budget_per_person": 360,
+    "currency": "EUR",
+    "departure_after": "2027-10-09",
+    "departure_before": "2027-10-09",
+    "destination": "Paris",
+    "direct_flight": "any",
+    "excluded_suppliers": [],
+    "indicative_budget_per_person": null,
+    "origin": "Vienne",
+    "profiles": [],
+    "return_after": null,
+    "return_before": null,
+    "travellers": 5,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2027-01-15",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "status": "ok",
+   "validation_errors": []
+  }
+ },
+ "source": {
+  "A": {
+   "file_sha256": "522a4d241fa1ba976337e0415082ed569219daab4660ad0ae909605c48d7c718",
+   "line": 7,
+   "results_file": "runs/condition_a/rift-official-20261220-a/results.jsonl"
+  },
+  "B": {
+   "file_sha256": "541de6bad0c4d1a5aeee78c72828c7ef3a8b3438c00666422fbef49f9addd8fd",
+   "line": 7,
+   "results_file": "runs/condition_b/rift-official-20261220-b/results.jsonl"
+  },
+  "C": {
+   "file_sha256": "3d20fcdb4785447f2f8bf2eccb2d563f93ba3f8976bb86b6b9bcb98c94f301e2",
+   "line": 7,
+   "results_file": "runs/condition_c/rift-official-20261220-c/results.jsonl"
+  },
+  "D": {
+   "file_sha256": "bb5cb817c6427a2a5dd81fada848bd8eb39ee0b64d766f9c817cc463c604f346",
+   "line": 7,
+   "results_file": "runs/condition_d/rift-d-vs-b-validation-1/results.jsonl"
+  }
+ }
+}

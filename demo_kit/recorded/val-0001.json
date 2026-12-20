@@ -1,0 +1,316 @@
+{
+ "note": "official recorded rows, read-only copies; model outputs only, no reference answer",
+ "prompt_hash": {
+  "A": "e1de40deb9dbdaaf1e808e803d3a9430c7e0d9dfa5b26f08f27c08eeb38e1d8a",
+  "B": "18177e47776f98c5fcf176482ebbb2f8a5d68c12bc7e6880c609ac1a4e321fe6",
+  "C": "722114b67869a6f3caf04b6b7815b30fa07ba65bd6fc4437e24cc9254a3fa780",
+  "D": "18177e47776f98c5fcf176482ebbb2f8a5d68c12bc7e6880c609ac1a4e321fe6"
+ },
+ "query": {
+  "case_type": "d_range",
+  "id": "val-0001",
+  "reference_date": "2028-03-06",
+  "text": "Un voyage vers Hambourg en partant de Marseille. A/R. Il y a 10 personnes qui voyagent. Je ne veux pas voyager avec CloudWing. Départ au choix entre le 2 avril 2028 et le 9 avril 2028. Nous pouvons rentrer entre le 15 et le 21 avril. Budget de 160 € par tête."
+ },
+ "raw_model_response": {
+  "A": "{\"destination\":\"Hambourg\",\"travellers\":10,\"budget_per_person\":160,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2028-04-02\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[\"CloudWing\"],\"profiles\":[],\"origin\":\"Marseille\",\"trip_type\":\"round_trip\",\"departure_before\":\"2028-04-09\",\"return_after\":\"2028-04-15\",\"return_before\":\"2028-04-21\"}",
+  "B": "{\"destination\":\"Hambourg\",\"travellers\":10,\"budget_per_person\":160,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2028-04-02\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[\"CloudWing\"],\"profiles\":[],\"origin\":\"Marseille\",\"trip_type\":\"round_trip\",\"departure_before\":\"2028-04-09\",\"return_after\":\"2028-04-15\",\"return_before\":\"2028-04-21\"}",
+  "C": "{\"destination\":\"Hambourg\",\"travellers\":10,\"budget_per_person\":160,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2028-04-02\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[\"CloudWing\"],\"profiles\":[],\"origin\":\"Marseille\",\"trip_type\":\"round_trip\",\"departure_before\":\"2028-04-09\",\"return_after\":\"2028-04-15\",\"return_before\":\"2028-04-21\"}",
+  "D": "{\"destination\":\"Hambourg\",\"travellers\":10,\"budget_per_person\":160,\"indicative_budget_per_person\":null,\"currency\":\"EUR\",\"departure_after\":\"2028-04-02\",\"arrival_before\":null,\"direct_flight\":\"any\",\"excluded_suppliers\":[\"CloudWing\"],\"profiles\":[],\"origin\":\"Marseille\",\"trip_type\":\"round_trip\",\"departure_before\":\"2028-04-09\",\"return_after\":\"2028-04-15\",\"return_before\":\"2028-04-21\"}"
+ },
+ "rows": {
+  "A": {
+   "accepted_ids": [],
+   "adapter_latency_ms": 16107.051,
+   "adapter_status": "ok",
+   "demo_token_count": 0,
+   "error": null,
+   "id": "val-0001",
+   "latency_ms": {
+    "adapter": 16108.55,
+    "total": 16108.55
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 160,
+    "currency": "EUR",
+    "departure_after": "2028-04-02",
+    "departure_before": "2028-04-09",
+    "destination": "Hambourg",
+    "direct_flight": "any",
+    "excluded_suppliers": [
+     "CloudWing"
+    ],
+    "indicative_budget_per_person": null,
+    "origin": "Marseille",
+    "profiles": [],
+    "return_after": "2028-04-15",
+    "return_before": "2028-04-21",
+    "travellers": 10,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2028-03-06",
+   "schema_valid": true,
+   "status": "success",
+   "status_detail": null,
+   "validation_errors": []
+  },
+  "B": {
+   "accepted_ids": [
+    "train-0699",
+    "train-0050",
+    "train-0474",
+    "train-0851",
+    "train-0596"
+   ],
+   "adapter_latency_ms": 28916.028,
+   "adapter_status": "ok",
+   "demo_block_sha256": "f8445cf74e5559560e1af082db1e3555667b2f61b6926d5f708abe22b327ba5e",
+   "demo_token_count": 1168,
+   "dense_hits": 20,
+   "error": null,
+   "id": "val-0001",
+   "latency_ms": {
+    "adapter": 28917.745,
+    "dense": 40.693,
+    "packing": 908.499,
+    "total": 29866.999
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 160,
+    "currency": "EUR",
+    "departure_after": "2028-04-02",
+    "departure_before": "2028-04-09",
+    "destination": "Hambourg",
+    "direct_flight": "any",
+    "excluded_suppliers": [
+     "CloudWing"
+    ],
+    "indicative_budget_per_person": null,
+    "origin": "Marseille",
+    "profiles": [],
+    "return_after": "2028-04-15",
+    "return_before": "2028-04-21",
+    "travellers": 10,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2028-03-06",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "validation_errors": []
+  },
+  "C": {
+   "accepted_ids": [
+    "train-0138",
+    "train-0851",
+    "train-0699",
+    "train-0890",
+    "train-0050"
+   ],
+   "adapter_latency_ms": 24412.403,
+   "adapter_status": "ok",
+   "bm25_hits": 20,
+   "demo_block_sha256": "96734a21e05908c6672772f9ede120b03f8d214d2e545d119ecb347ec92faaa1",
+   "demo_token_count": 940,
+   "dense_hits": 20,
+   "error": null,
+   "fused_candidates": 38,
+   "id": "val-0001",
+   "latency_ms": {
+    "adapter": 24413.827,
+    "bm25": 6.708,
+    "dense": 43.043,
+    "fusion": 0.288,
+    "packing": 979.705,
+    "total": 25443.66
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 160,
+    "currency": "EUR",
+    "departure_after": "2028-04-02",
+    "departure_before": "2028-04-09",
+    "destination": "Hambourg",
+    "direct_flight": "any",
+    "excluded_suppliers": [
+     "CloudWing"
+    ],
+    "indicative_budget_per_person": null,
+    "origin": "Marseille",
+    "profiles": [],
+    "return_after": "2028-04-15",
+    "return_before": "2028-04-21",
+    "travellers": 10,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2028-03-06",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "validation_errors": []
+  },
+  "D": {
+   "accepted_ids": [
+    "train-0699",
+    "train-0050",
+    "train-0474",
+    "train-0851",
+    "train-0596"
+   ],
+   "adapter_latency_ms": 27369.83,
+   "adapter_status": "ok",
+   "demo_block_sha256": "f8445cf74e5559560e1af082db1e3555667b2f61b6926d5f708abe22b327ba5e",
+   "demo_token_count": 1168,
+   "dense_hits": 20,
+   "error": null,
+   "guard": {
+    "clarify": [],
+    "contract_errors": [],
+    "evidence": {
+     "budget_per_person": {
+      "quote": "160 €",
+      "status": "supported"
+     },
+     "departure_after": {
+      "quote": "2 avril 2028",
+      "status": "supported"
+     },
+     "departure_before": {
+      "note": "date_role_not_stated",
+      "quote": "9 avril 2028",
+      "status": "unverified"
+     },
+     "destination": {
+      "quote": "Hambourg",
+      "status": "supported"
+     },
+     "excluded_suppliers": {
+      "quote": "CloudWing",
+      "status": "supported"
+     },
+     "origin": {
+      "quote": "Marseille",
+      "status": "supported"
+     },
+     "return_after": {
+      "note": "year_not_stated",
+      "quote": "15 et le 21 avril.",
+      "status": "unverified"
+     },
+     "return_before": {
+      "note": "year_not_stated",
+      "quote": "15 et le 21 avril.",
+      "status": "unverified"
+     },
+     "travellers": {
+      "quote": "10 personnes",
+      "status": "supported"
+     },
+     "trip_type": {
+      "quote": "A/R",
+      "status": "supported"
+     }
+    },
+    "field_status": {
+     "arrival_before": "empty",
+     "budget_per_person": "supported",
+     "currency": "default",
+     "departure_after": "supported",
+     "departure_before": "unverified",
+     "destination": "supported",
+     "direct_flight": "default",
+     "excluded_suppliers": "supported",
+     "indicative_budget_per_person": "empty",
+     "origin": "supported",
+     "profiles": "empty",
+     "return_after": "unverified",
+     "return_before": "unverified",
+     "travellers": "supported",
+     "trip_type": "supported"
+    },
+    "guard_version": "d-guard-7",
+    "invariant_violations": [],
+    "rejected": {},
+    "unverified": [
+     "departure_before",
+     "return_after",
+     "return_before"
+    ]
+   },
+   "guard_applied": true,
+   "id": "val-0001",
+   "latency_ms": {
+    "adapter": 27370.724,
+    "dense": 43.5,
+    "guard": 8.324,
+    "packing": 1113.973,
+    "total": 28536.574
+   },
+   "parsed_output": {
+    "arrival_before": null,
+    "budget_per_person": 160,
+    "currency": "EUR",
+    "departure_after": "2028-04-02",
+    "departure_before": "2028-04-09",
+    "destination": "Hambourg",
+    "direct_flight": "any",
+    "excluded_suppliers": [
+     "CloudWing"
+    ],
+    "indicative_budget_per_person": null,
+    "origin": "Marseille",
+    "profiles": [],
+    "return_after": "2028-04-15",
+    "return_before": "2028-04-21",
+    "travellers": 10,
+    "trip_type": "round_trip"
+   },
+   "raw_output": {
+    "arrival_before": null,
+    "budget_per_person": 160,
+    "currency": "EUR",
+    "departure_after": "2028-04-02",
+    "departure_before": "2028-04-09",
+    "destination": "Hambourg",
+    "direct_flight": "any",
+    "excluded_suppliers": [
+     "CloudWing"
+    ],
+    "indicative_budget_per_person": null,
+    "origin": "Marseille",
+    "profiles": [],
+    "return_after": "2028-04-15",
+    "return_before": "2028-04-21",
+    "travellers": 10,
+    "trip_type": "round_trip"
+   },
+   "reference_date": "2028-03-06",
+   "schema_valid": true,
+   "skipped_ids": [],
+   "status": "ok",
+   "validation_errors": []
+  }
+ },
+ "source": {
+  "A": {
+   "file_sha256": "522a4d241fa1ba976337e0415082ed569219daab4660ad0ae909605c48d7c718",
+   "line": 1,
+   "results_file": "runs/condition_a/rift-official-20261220-a/results.jsonl"
+  },
+  "B": {
+   "file_sha256": "541de6bad0c4d1a5aeee78c72828c7ef3a8b3438c00666422fbef49f9addd8fd",
+   "line": 1,
+   "results_file": "runs/condition_b/rift-official-20261220-b/results.jsonl"
+  },
+  "C": {
+   "file_sha256": "3d20fcdb4785447f2f8bf2eccb2d563f93ba3f8976bb86b6b9bcb98c94f301e2",
+   "line": 1,
+   "results_file": "runs/condition_c/rift-official-20261220-c/results.jsonl"
+  },
+  "D": {
+   "file_sha256": "bb5cb817c6427a2a5dd81fada848bd8eb39ee0b64d766f9c817cc463c604f346",
+   "line": 1,
+   "results_file": "runs/condition_d/rift-d-vs-b-validation-1/results.jsonl"
+  }
+ }
+}

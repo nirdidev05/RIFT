@@ -1,0 +1,83 @@
+% Standalone figure: the four RIFT conditions as lanes through one shared pipeline.
+% Compile: tectonic --untrusted fig_architecture.tex  (output: fig_architecture.pdf)
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{condA}{HTML}{257DE0}
+\definecolor{condB}{HTML}{F47230}
+\definecolor{condC}{HTML}{00B894}
+\definecolor{condD}{HTML}{F2A600}
+\definecolor{ink}{HTML}{191919}
+\definecolor{inktwo}{HTML}{666666}
+\definecolor{gridc}{HTML}{E7E7E7}
+\definecolor{axisc}{HTML}{9A9A9A}
+\tikzset{
+  act/.style={rounded corners=1.5pt,minimum height=0.78cm,line width=0.7pt,align=center,text=ink,font=\fontsize{6.6}{7.4}\selectfont,inner sep=2pt},
+  non/.style={rounded corners=1.5pt,minimum height=0.78cm,line width=0.5pt,dash pattern=on 2pt off 2pt,draw=axisc,align=center,text=inktwo,font=\fontsize{6.6}{7.4}\selectfont,inner sep=2pt},
+  shr/.style={rounded corners=1.5pt,line width=0.7pt,draw=ink,fill=gridc,align=center,text=ink,font=\fontsize{6.6}{7.4}\selectfont,inner sep=3pt},
+  arr/.style={-{Stealth[length=3.2pt,width=2.6pt]},line width=0.6pt,draw=ink},
+  hdr/.style={anchor=south,font=\fontsize{6.8}{7.6}\selectfont\bfseries,text=ink,align=center}
+}
+% geometry (cm): label 0--1.8 | retrieval 2.15--5.35 | packing 5.7--7.8 | model 8.15--11.35 | guard 11.725--15.075 | scorer 15.4--17.3
+\def\xR{3.75}\def\wR{3.2}   % retrieval centre / width
+\def\xP{6.75}\def\wP{2.1}   % packing
+\def\xM{9.75}\def\wM{3.2}   % shared model box
+\def\xG{13.4}\def\wG{3.35}  % post-processing
+\def\xS{16.35}\def\wS{1.9}  % scorer
+\def\yA{3.15}\def\yB{2.2}\def\yC{1.25}\def\yD{0.3}
+\newcommand{\lane}[3]{% #1 letter, #2 colour, #3 name, centred on current \y
+  \fill[#2!22,rounded corners=1.5pt] (0,\y-0.39) rectangle (1.8,\y+0.39);
+  \fill[#2] (0,\y-0.39) rectangle (0.1,\y+0.39);
+  \node[anchor=west,align=left,text=ink,inner sep=0pt] at (0.2,\y) {{\fontsize{9}{9.5}\selectfont\bfseries #1}\\[-0.5pt]{\fontsize{6.4}{7}\selectfont\bfseries #3}};
+}
+\begin{document}
+\color{ink}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% headers
+\node[hdr] at (0.9,3.75) {Condition};
+\node[hdr] at (\xR,3.75) {Retrieval\\[-1pt]{\fontsize{6}{6.6}\selectfont\mdseries (corpus: 1,250 train examples)}};
+\node[hdr] at (\xP,3.75) {Demo packing};
+\node[hdr] at (\xM,3.75) {Shared, frozen generation};
+\node[hdr] at (\xG,3.75) {Post-processing};
+\node[hdr] at (\xS,3.75) {Evaluation};
+% shared tall boxes
+\node[shr,minimum width=\wM cm,minimum height=4.05cm] (model) at (\xM,1.725)
+  {\textbf{Request + reference date}\\[1pt]$\downarrow$\\[1pt]prompt \texttt{v3} (system rules,\\demonstrations, request)\\[1pt]$\downarrow$\\[1pt]\textbf{Qwen2.5-7B-Instruct}\\fine-tuned, Q4\_K\_M\\Ollama 0.40.16, $T{=}0$, seed 0\\[1pt]$\downarrow$\\[1pt]strict JSON parse,\\15-field schema, no repair};
+\node[shr,minimum width=\wS cm,minimum height=4.05cm] (score) at (\xS,1.725)
+  {\textbf{Official}\\\textbf{scorer}\\[2pt]exact match\\(15 fields)\\[2pt]per-field\\accuracy\\[2pt]paired tests};
+% lane A
+\def\y{\yA}\lane{A}{condA}{prompt-only}
+\node[non,minimum width=\wR cm] (rA) at (\xR,\yA) {none (no retrieval)};
+\node[non,minimum width=\wP cm] (pA) at (\xP,\yA) {none};
+\node[non,minimum width=\wG cm] (gA) at (\xG,\yA) {none (raw output kept)};
+% lane B
+\def\y{\yB}\lane{B}{condB}{dense RAG}
+\node[act,fill=condB!14,draw=condB,minimum width=\wR cm] (rB) at (\xR,\yB) {multilingual-E5-base\\dense, top-20};
+\node[act,fill=condB!14,draw=condB,minimum width=\wP cm] (pB) at (\xP,\yB) {$\le$5 whole demos,\\$\le$2,000 tokens};
+\node[non,minimum width=\wG cm] (gB) at (\xG,\yB) {none (raw output kept)};
+% lane C
+\def\y{\yC}\lane{C}{condC}{hybrid RAG}
+\node[act,fill=condC!14,draw=condC,minimum width=\wR cm] (rC) at (\xR,\yC) {E5 dense + BM25,\\RRF ($k{=}60$), top-20};
+\node[act,fill=condC!14,draw=condC,minimum width=\wP cm] (pC) at (\xP,\yC) {$\le$5 whole demos,\\$\le$2,000 tokens};
+\node[non,minimum width=\wG cm] (gC) at (\xG,\yC) {none (raw output kept)};
+% lane D
+\def\y{\yD}\lane{D}{condD}{dense+Guard}
+\node[act,fill=condD!14,draw=condD,minimum width=\wR cm] (rD) at (\xR,\yD) {as B: E5 dense,\\top-20};
+\node[act,fill=condD!14,draw=condD,minimum width=\wP cm] (pD) at (\xP,\yD) {as B: same\\demonstrations};
+\node[act,fill=condD!14,draw=condD,minimum width=\wG cm,minimum height=0.9cm] (gD) at (\xG,\yD) {\textbf{Guard} \texttt{d-guard-7}\\supported / unverified /\\unsupported (reset, clarify)};
+% arrows lane by lane
+\foreach \l/\yy in {A/\yA,B/\yB,C/\yC,D/\yD}{
+  \draw[arr] (1.8,\yy) -- (r\l.west);
+  \draw[arr] (r\l.east) -- (p\l.west);
+  \draw[arr] (p\l.east) -- (8.15,\yy);
+  \draw[arr] (11.35,\yy) -- (g\l.west);
+  \draw[arr] (g\l.east) -- (15.4,\yy);
+}
+\end{tikzpicture}
+\end{document}
