@@ -24,24 +24,27 @@
     "rift_d/perturbations.py": "02c2af62bc451d12c32803476ca5b1233c4b7baf0b62ebfb990dd94ff3320800",
     "scripts/condition_d_metrics.py": "568b59a17771a3368c1c86553f4b3ca84927e86647567c46c26cf841045755c4",
     "scripts/condition_d_pipeline.py": "3c09dd6b3e7aef2a2283c1df0ed61d2c0376d5f505b152dd951ce12d78dd4b05",
+    "scripts/d_experiment_state.py": "d07c10e7f2bec2780d33f81717330ad6420dde242776840c00182241e8cf84f2",
     "scripts/d_vs_b_analysis.py": "2415218733cb4a316398519acbaa224afafef2eb471d42ddb0b2ab0b685bb3c5",
     "scripts/evaluate_guard_validation.py": "335cc9b4d13d9a44a0ca86242b3f3d729435f1755a8c026c92e13c9f0bff4388",
     "scripts/preflight_condition_d.py": "30c5726dc8f8931de329fce0c04a4991116a2892e7a2830cc7e91753e97e2ddb",
     "scripts/run_condition_d_validation.py": "a29e69b209893cd0a08e57a2490e4962f250e1d7cda0b818679e584190ec6de0",
-    "scripts/run_d_experiment.py": "5b1cb32c02afd3518a7cc973511381ae15944c05a846d59d0c3d6236ce11bd0a",
+    "scripts/run_d_experiment.py": "f765109a8520a7fa644956980ef23f931f7a67f7850f3a0148e120bdc5ee07e6",
     "tests/data/protected_abc_sha256.json": "824ba9c1d4794fc4303ffb74f71edf5f3e057f9586b103b692975c2b70193216"
   },
+  "configuration_sha256": "244185e37e73c73c3ab1365850d71e50319e998c0964920d3e579af6a96ac576",
   "evaluation_rules": [
     "d-guard-7 is frozen: its SHA-256 below is the only Guard that may be evaluated",
     "ONE evaluation of D on the 150 validation queries; a second evaluation is refused by the registry",
     "no rule, threshold, prompt or parameter is adjusted after the results are observed",
     "primary comparison: B versus D, exact match, McNemar exact, family of one test (scripts/d_vs_b_analysis.py)",
     "the A/B/C family, its Holm correction and its consolidation are not modified or recomputed",
-    "the test split is closed: no read, no run, no tuning"
+    "the test split is closed: no read, no run, no tuning",
+    "registry protocol d-registry-3: write-ahead anchors, explicit recovery, process lock; after run_finished no run and no --resume is ever accepted; run_finished needs exactly the 150 expected, distinct, valid results (see scripts/d_experiment_state.py)"
   ],
   "experiment_id": "rift-d-vs-b-validation-1",
   "family": "rift-d-vs-b-v1",
-  "freeze_version": 1,
+  "freeze_version": 3,
   "frozen_configuration": {
     "base_condition": "B",
     "bootstrap": {
@@ -74,11 +77,27 @@
     "split": "validation",
     "system_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d"
   },
-  "git_head_at_freeze": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+  "git_head_at_freeze": "4ff7076b544af5be5f089bf1bc66c95f22995abf",
   "guard": {
     "guard_sha256": "b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc",
     "guard_version": "d-guard-7"
   },
   "independence": "Partial independence. The Guard rules were written from the mission, the annotation guide and synthetic cases, and checked on the training references. Before two of them (reference-date year rule, supplier role) were written, the author had seen AGGREGATED error statistics of B and C on this same validation split (year errors, supplier 'distractors'). The validation split is therefore not strictly independent of those two rules. The Guard was frozen before this evaluation (D_FREEZE.json) and is evaluated ONCE; nothing is adjusted afterwards. The test split is closed and is not used.",
-  "note": "The components are frozen by content (SHA-256). Re-freezing is allowed only while the registry has no 'run_started' entry, and the Guard SHA-256 must stay the frozen one."
+  "note": "The components are frozen by content (SHA-256). Re-freezing is allowed only while the registry has no 'run_started' entry, and the Guard SHA-256 must stay the frozen one.",
+  "registry_protocol": "d-registry-3",
+  "supersedes": {
+    "archived_as": "D_FREEZE.v2.json",
+    "configuration_sha256": "195a11a065a9bcccaa4db902cf74f6184c46d11b77dd884f33115e7db5b34371",
+    "earlier": {
+      "archived_as": "D_FREEZE.v1.json",
+      "freeze_sha256": "0d888514b49e324708e9355b06d024af786f09514803846180411c2a35623fa2",
+      "freeze_version": 1,
+      "git_head_at_freeze": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+      "guard_sha256": "b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc"
+    },
+    "freeze_sha256": "906596c4811c06956a4541677cd46d642cf21e6e17d2fdda3d6ccc0e205adc1d",
+    "freeze_version": 2,
+    "git_head_at_freeze": "4ff7076b544af5be5f089bf1bc66c95f22995abf",
+    "guard_sha256": "b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc"
+  }
 }

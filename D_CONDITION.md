@@ -217,14 +217,75 @@ par SHA-256). D est lancé par `run_protocol.run_child`, donc sous les **mêmes 
   identité du Guard (`d-guard-7`, `b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc`), configuration
   figée (modèle et digest, génération, prompt, schéma, corpus, contexte, bootstrap), identité de la baseline B,
   règles d'évaluation, déclaration d'indépendance. `verify` vérifie tout, sans inférence.
-* `run` est la **seule** commande qui appelle le modèle. Il exige `--confirm-single-evaluation`, un gel valide, un
-  arbre Git propre (le run est identifié par un commit), un préflight statique réussi, et un registre vide : un
-  registre chaîné par hash (`runs/d_experiment/registry.jsonl`) refuse une **seconde évaluation**. `--resume` ne reprend
-  que le run interrompu du même gel.
-* `analyze` refuse de calculer si le registre ne contient pas exactement une évaluation lancée et terminée, ou si
+* `run` est la **seule** commande qui appelle le modèle. Il exige `--confirm-single-evaluation`, un gel valide **et
+  enregistré tel quel dans le registre**, un arbre Git propre (le run est identifié par un commit ; les diagnostics
+  hors ligne sous `results/d/` sont ignorés comme `.DS_Store`), un préflight statique réussi, et un registre dans l'état
+  `frozen`.
+* `analyze` refuse de calculer si le registre n'est pas à l'état `finished` avec exactement un démarrage « frais », ou si
   `results.jsonl` a changé après son enregistrement.
-* **Aucun ajustement après observation des résultats.** Le Guard ne peut plus changer : tout changement de son code
-  fait échouer `verify`. Le split test reste fermé.
+
+#### Machine à états du registre (protocole `d-registry-3`, `scripts/d_experiment_state.py`)
+
+```
+unfrozen --freeze_written--> frozen --run_started--> started --run_finished--> finished  (final, pour toujours)
+                                                       |   ^
+                                           run_interrupted  run_started{resume | restart_from_zero}
+                                                       v   |
+                                                     interrupted          (+ anchor_recovery : administratif, sans effet d'état)
+```
+
+* **Fin de run.** `run_finished` n'est écrit que si `results.jsonl` contient **exactement les 150 identifiants de
+  validation attendus, distincts, sans doublon, sans identifiant inconnu ni manquant, et chaque résultat valide**
+  (champs obligatoires, types). Sinon `run_interrupted` est écrit avec les raisons ; les sorties sont conservées.
+  Un échec du modèle sur une requête est un résultat valide (`error` renseigné), pas un résultat partiel.
+* **`--resume`** : depuis `started` ou `interrupted` seulement, avec manifeste du même Guard et de la même expérience,
+  résultats existants sains (pas de doublon, pas d'id inconnu, pas de ligne corrompue au milieu). **Après
+  `run_finished`, `--resume`, `--restart-from-zero` et tout nouveau run sont refusés définitivement.**
+* **Ligne finale tronquée.** Une dernière ligne sans saut de ligne et non parsable est mise en quarantaine à l'identique
+  (`results.jsonl.tail-<sha12>`, jamais écrasée), le fichier est ramené à son préfixe valide, et le plan est inscrit
+  dans l'événement `run_started`. Une corruption au milieu du fichier est refusée. Une ligne complète à laquelle il ne
+  manque que le saut de ligne est conservée et terminée.
+* **`--restart-from-zero`** : seulement si le run interrompu n'a produit ni manifeste ni résultat (par exemple Ollama
+  absent) ; sinon il resterait bloqué. Ce n'est pas une seconde évaluation.
+* **Réponse reçue mais non enregistrée** : la requête n'a pas de ligne, elle est donc rejouée ; les résultats déjà
+  écrits ne le sont jamais et aucun identifiant n'est compté deux fois. La réponse perdue reste dans les traces de
+  l'adaptateur (mode ajout) sans être un résultat. La reproductibilité exacte de la réponse rejouée n'est pas garantie.
+
+#### Ancrage « write-ahead », récupération, verrou
+
+Ordre d'écriture d'un événement : (1) **annoncer** dans les deux ancres (locale puis externe) l'entrée à venir, dont le
+hash est calculable à l'avance ; (2) **écrire** dans le registre (fsync) ; (3) **confirmer** dans les deux ancres. Chaque
+fichier est écrit en temp + fsync + renommage + fsync du dossier. Le modèle n'est appelé qu'après l'étape 3 : un
+événement annoncé mais absent n'a donc eu aucun effet.
+
+* Tout désaccord explicable par un arrêt (ancres différentes, entrée annoncée jamais écrite ou non confirmée) est **refusé
+  pour toute nouvelle transition** (`AnchorDisagreement`) jusqu'à `recover --confirm-recovery --reason "..."`. Cette
+  commande archive chaque ancre remplacée (`<ancre>.superseded-<hash>`), ajoute un événement `anchor_recovery` qui décrit
+  ce qui a été trouvé, puis ré-ancre ; elle ne réécrit jamais l'historique et ne répare pas un `run_started` perdu si le
+  dossier de sortie n'est pas vide.
+* Sont **durs** (jamais réparés par l'outil) : registre plus court qu'une ancre confirmée, hash différent, entrées que
+  les ancres n'ont jamais annoncées (ancre ancienne restaurée, registre prolongé hors outil), ancre altérée, ancre
+  manquante après le démarrage, chaîne rompue, événement inconnu ou contradictoire.
+* `--expected-registry-head` accepte **n'importe quel hash de la chaîne valide** ; un hash historique est refusé sauf
+  `--allow-historical-head` et est signalé (position, nombre d'entrées suivantes) ; un hash inconnu est toujours refusé.
+* Verrou `flock` exclusif non bloquant sur `runs/d_experiment/lock` autour de `freeze`, `register`, `run`, `recover` :
+  libéré par le système si le processus meurt (pas de verrou obsolète) ; un second processus, y compris un `--resume`, est
+  refusé immédiatement.
+* `freeze` et `register` sont refusés si le dossier de sortie contient déjà des traces d'une tentative alors que le
+  registre n'a pas de démarrage : rien n'est réinitialisé.
+
+**Limites.** Des fichiers locaux n'arrêtent pas quelqu'un qui contrôle la machine : réécrire de façon cohérente le
+registre **et** les deux ancres, ou restaurer un ancien registre avec ses deux anciennes ancres, n'est pas détectable
+par le code. Restent : la tête du registre notée ailleurs (`--expected-registry-head`), le commit enregistré dans
+`run_started` et l'historique Git de `D_FREEZE.json`.
+
+#### Historique du gel
+
+`D_FREEZE.v1.json` (`0d888514…3fa2`) → `D_FREEZE.v2.json` (`906596c4…adc1d`) → `D_FREEZE.json` (version 3), chaque
+version référencant la précédente dans `supersedes` (chaîne `earlier`). Le Guard `d-guard-7` est **inchangé**
+(`b8020e16…10cc`) ; seuls l'orchestrateur, le module d'état et le protocole de registre changent. Un nouveau gel
+n'écrase jamais une archive au contenu différent. `freeze --file-only` écrit le fichier sans toucher au registre ;
+`register` l'inscrit ensuite.
 
 ### Indépendance partielle de la validation (déclaration explicite)
 

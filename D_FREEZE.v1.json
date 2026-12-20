@@ -1,0 +1,84 @@
+{
+  "baseline_B": {
+    "condition": "B",
+    "dataset_sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+    "experiment_id": "rift-official-20261220-b",
+    "files_sha256": {
+      "context_checks.jsonl": "56af246802d62ddbef8ff991c90b31b8790d24afd429cf352439c571786981b9",
+      "results.jsonl": "541de6bad0c4d1a5aeee78c72828c7ef3a8b3438c00666422fbef49f9addd8fd",
+      "run_manifest.json": "27d575bae00086560a19b2e3403f8880d5560f4499bc39fbdc84d6ba4a21405e"
+    },
+    "git_commit": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+    "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+    "run_dir": "runs/condition_b/rift-official-20261220-b"
+  },
+  "code_constants_checked": {
+    "adapter_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d",
+    "model_manifest_ollama_name": "qwen2.5-7b-coalition-s0"
+  },
+  "components_sha256": {
+    "rift_d/__init__.py": "d3335ff150adf08e2ccd60ee1b8f7b1fb390f869245fad392a0c8a672867cf17",
+    "rift_d/corpus_loader.py": "536e09e898824463c0fa9f309b5a58afe516aac0a2773a12f8fc95990e037ef0",
+    "rift_d/gold_pass.py": "923e373ec9016f122ba0197d8a97ebf827929140152726c445957ae6adc1855f",
+    "rift_d/guard.py": "b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc",
+    "rift_d/perturbations.py": "02c2af62bc451d12c32803476ca5b1233c4b7baf0b62ebfb990dd94ff3320800",
+    "scripts/condition_d_metrics.py": "568b59a17771a3368c1c86553f4b3ca84927e86647567c46c26cf841045755c4",
+    "scripts/condition_d_pipeline.py": "3c09dd6b3e7aef2a2283c1df0ed61d2c0376d5f505b152dd951ce12d78dd4b05",
+    "scripts/d_vs_b_analysis.py": "2415218733cb4a316398519acbaa224afafef2eb471d42ddb0b2ab0b685bb3c5",
+    "scripts/evaluate_guard_validation.py": "335cc9b4d13d9a44a0ca86242b3f3d729435f1755a8c026c92e13c9f0bff4388",
+    "scripts/preflight_condition_d.py": "30c5726dc8f8931de329fce0c04a4991116a2892e7a2830cc7e91753e97e2ddb",
+    "scripts/run_condition_d_validation.py": "a29e69b209893cd0a08e57a2490e4962f250e1d7cda0b818679e584190ec6de0",
+    "scripts/run_d_experiment.py": "5b1cb32c02afd3518a7cc973511381ae15944c05a846d59d0c3d6236ce11bd0a",
+    "tests/data/protected_abc_sha256.json": "824ba9c1d4794fc4303ffb74f71edf5f3e057f9586b103b692975c2b70193216"
+  },
+  "evaluation_rules": [
+    "d-guard-7 is frozen: its SHA-256 below is the only Guard that may be evaluated",
+    "ONE evaluation of D on the 150 validation queries; a second evaluation is refused by the registry",
+    "no rule, threshold, prompt or parameter is adjusted after the results are observed",
+    "primary comparison: B versus D, exact match, McNemar exact, family of one test (scripts/d_vs_b_analysis.py)",
+    "the A/B/C family, its Holm correction and its consolidation are not modified or recomputed",
+    "the test split is closed: no read, no run, no tuning"
+  ],
+  "experiment_id": "rift-d-vs-b-validation-1",
+  "family": "rift-d-vs-b-v1",
+  "freeze_version": 1,
+  "frozen_configuration": {
+    "base_condition": "B",
+    "bootstrap": {
+      "replications": 10000,
+      "seed": 20261219
+    },
+    "context": {
+      "counting": "GGUFTokenCounter on the Qwen2.5 chat-formatted prompt + serialized output schema (conservative upper bound)",
+      "model_native_context": 32768,
+      "num_ctx": 4096,
+      "num_predict": 1024,
+      "reserved_generation_tokens": 1024
+    },
+    "corpus_sha256": "a12829c7a2edadc19730e8f0b71c9503c133f6c561b38bed77a9a7603c3ec42b",
+    "dataset_sha256": "d35f46fcc11bdfa8964ad79e1a39be1ab52452751f452cac22a724021f4c7804",
+    "generation": {
+      "repeat_penalty": 1.05,
+      "seed": 0,
+      "stream": false,
+      "temperature": 0,
+      "top_k": 20,
+      "top_p": 0.8
+    },
+    "model_digest": "bb3ac2b926d03d3d2774b829e4b0b8594e7b465480791d3f2e726e2a8c2a3119",
+    "model_name": "qwen2.5-7b-coalition-s0",
+    "output_schema_sha256": "91e9e62b027affee46753f38dd844ce543018a72fa251493642bd74292667327",
+    "prompt_version": "travel-request-extraction-v3",
+    "queries": 150,
+    "retrieval": "shared Dense E5 Top 20, identical to B (subclass, nothing overridden)",
+    "split": "validation",
+    "system_prompt_sha256": "c075402832cf6e86c383d3b3c2df4712395a6352d605ad1af79db2067bde126d"
+  },
+  "git_head_at_freeze": "b66b1206468b60a484a4eddcea521aa01f1c981e",
+  "guard": {
+    "guard_sha256": "b8020e167c04dc1211ce781ad3adafae397c544e66da7282f98e96beb59110cc",
+    "guard_version": "d-guard-7"
+  },
+  "independence": "Partial independence. The Guard rules were written from the mission, the annotation guide and synthetic cases, and checked on the training references. Before two of them (reference-date year rule, supplier role) were written, the author had seen AGGREGATED error statistics of B and C on this same validation split (year errors, supplier 'distractors'). The validation split is therefore not strictly independent of those two rules. The Guard was frozen before this evaluation (D_FREEZE.json) and is evaluated ONCE; nothing is adjusted afterwards. The test split is closed and is not used.",
+  "note": "The components are frozen by content (SHA-256). Re-freezing is allowed only while the registry has no 'run_started' entry, and the Guard SHA-256 must stay the frozen one."
+}
