@@ -1,6 +1,6 @@
 # RIFT — ECAI 2025 demonstration-track paper (Overleaf project)
 
-*RIFT: A Reproducible Testbed for Retrieval and Evidence-Based Guarding in Structured Travel Request Extraction.*
+*RIFT: Retrieval Impact on Field-level Tasks, a Reproducible Testbed for Retrieval and Evidence-Based Guarding in Travel Request Extraction.*
 
 This folder is a self-contained LaTeX project: upload the zip to Overleaf (New Project, Upload Project), set the main document to `main.tex`, and compile.
 

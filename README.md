@@ -1,4 +1,6 @@
-# RIFT — Retrieval and Evidence-Based Guarding for Structured Travel Request Extraction
+# RIFT — Retrieval Impact on Field-level Tasks
+
+A reproducible testbed for retrieval and evidence-based guarding in travel request extraction (course: Large Language Models, instructor Bruno Yun).
 
 Authors: Walid Benbouta, Rayen Laarif, Aro Randriamanantena. Paper (ECAI 2025 demonstration format): [`report/RIFT_ECAI_Report.pdf`](report/RIFT_ECAI_Report.pdf), LaTeX source in `report/latex_source/`.
 
