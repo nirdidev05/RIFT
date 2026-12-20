@@ -108,6 +108,12 @@ RIFT_RUN_E5_DENSE_INTEGRATION=1 python3 -m unittest discover -s tests -p 'test_d
 
 Condition B (`scripts/dense_retrieval.py`) imports this same module and factory; condition C adds BM25/RRF on top of the same Dense results without recomputing or changing them.
 
+## Protocole expérimental A / B / C
+
+Le protocole de comparaison (A prompt seul, B Dense, C BM25+Dense+RRF) est décrit dans [PROTOCOL.md](PROTOCOL.md).
+Rien ne lance d'inférence réelle par défaut : `python -m scripts.run_protocol verify|tests|preflight` ne rappellent jamais le
+modèle ; l'expérience officielle (`run`) exige `--confirm-official-run`.
+
 ## Condition B : Dense seul (intégrée)
 
 `scripts/dense_retrieval.py` (`ConditionBPipeline`) compose le Dense partagé, le packer commun `scripts/demo_packer.py`, le compteur GGUF et l'adaptateur sans réimplémenter aucun d'eux ; la seule différence avec C est le classement (Dense seul, sans BM25 ni RRF). Détails, décisions et limites : `B_IMPLEMENTATION.md`.
