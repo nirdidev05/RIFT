@@ -2,6 +2,8 @@
 
 A reproducible testbed for retrieval and evidence-based guarding in travel request extraction (course: Large Language Models, instructor Bruno Yun).
 
+Demo video: https://youtu.be/fWs7tFMc1Ts
+
 Authors: Walid Benbouta, Rayen Laarif, Aro Randriamanantena. Paper (ECAI 2025 demonstration format): [`report/RIFT_ECAI_Report.pdf`](report/RIFT_ECAI_Report.pdf), LaTeX source in `report/latex_source/`.
 
 RIFT compares four approaches on **one frozen model** (`qwen2.5-7b-coalition-s0`, fine-tuned Qwen2.5-7B-Instruct, Q4_K_M, served by Ollama) that extracts 15 structured fields from French/English travel requests:
@@ -13,7 +15,7 @@ RIFT compares four approaches on **one frozen model** (`qwen2.5-7b-coalition-s0`
 | C | hybrid RAG (dense + BM25 + RRF k=60) | `scripts/condition_c_pipeline.py`, `scripts/bm25_retriever.py`, `scripts/rrf_fusion.py` |
 | D | B + deterministic evidence Guard `d-guard-7` | `rift_d/guard.py`, `scripts/condition_d_pipeline.py` |
 
-Validation results (150 synthetic requests, exact match): **A 133 (88.7 %)**, B 111 (74.0 %), C 115 (76.7 %), D 118 (78.7 %). D vs B: +4.67 points, 7 requests fixed by the Guard, 0 broken, exact McNemar p = 0.0156
+Validation results (150 synthetic requests, exact match): **A 133 (88.7 %)**, B 111 (74.0 %), C 115 (76.7 %), D 118 (78.7 %). D vs B: +4.67 points, 7 exact-match gains, 0 exact-match regressions, exact McNemar p = 0.0156
 (5 vs 0, p = 0.0625 without the two supplier-rule fixes). Prompt-only A is the most accurate; the validation set is only partially independent of the Guard design. Details and limits are in the paper.
 
 ## Repository map

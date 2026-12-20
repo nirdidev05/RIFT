@@ -24,7 +24,7 @@
 %%% Replace the body of each macro by \url{https://...} once the public page exists.
 %%% Nothing below is a real address: they are deliberately not URLs.
 \newcommand{\CODEURL}{\url{https://github.com/nirdidev05/RIFT}}
-\newcommand{\VIDEOURL}{}
+\newcommand{\VIDEOURL}{\url{https://youtu.be/fWs7tFMc1Ts}}
 \newcommand{\opt}[1]{\texttt{-{}-#1}}
 
 \begin{document}
@@ -41,7 +41,7 @@
 \address[A]{Universit\'e Claude Bernard Lyon~1, M2 Artificial Intelligence}
 
 \begin{abstract}
-Small language models can turn free-text requests into structured records, yet it is rarely measured whether retrieved demonstrations or a verification step really help. RIFT is a reproducible testbed that compares four approaches on one frozen, locally served model (a fine-tuned Qwen2.5-7B) for extracting 15 structured fields from French and English travel requests: (A)~prompt only, (B)~dense retrieval-augmented prompting, (C)~hybrid dense and BM25 retrieval with reciprocal rank fusion, and (D)~dense retrieval followed by a deterministic Guard that checks every extracted value against the request text. On \nQueries{} validation requests, prompt-only extraction is the most accurate (\emPctA\,\% exact match); retrieval does not help (B: \emPctB\,\%, C: \emPctC\,\%); the Guard raises B by \absDB{} points (\emD{} vs.\ \emB{} requests, \guardFixedQueries{} fixed, \guardBrokenQueries{} broken, exact McNemar $p=\pDB$) without closing the gap to A. The validation is only partially independent, because two families of Guard rules were designed after consulting aggregate errors. A terminal demonstration runs the four pipelines side by side and checks each run against the official records. All results come from the validation split; RIFT never opens the test split.
+Small language models can turn free-text requests into structured records, yet it is rarely measured whether retrieved demonstrations or a verification step really help. RIFT is a reproducible testbed that compares four approaches on one frozen, locally served model (a fine-tuned Qwen2.5-7B) for extracting 15 structured fields from French and English travel requests: (A)~prompt only, (B)~dense retrieval-augmented prompting, (C)~hybrid dense and BM25 retrieval with reciprocal rank fusion, and (D)~dense retrieval followed by a deterministic Guard that checks every extracted value against the request text. On \nQueries{} validation requests, prompt-only extraction is the most accurate (\emPctA\,\% exact match); retrieval does not help (B: \emPctB\,\%, C: \emPctC\,\%); the Guard raises B by \absDB{} points (\emD{} vs.\ \emB{} requests, \guardFixedQueries{} exact-match gains, \guardBrokenQueries{} exact-match regressions, exact McNemar $p=\pDB$) without closing the gap to A. The validation is only partially independent, because two families of Guard rules were designed after consulting aggregate errors. A terminal demonstration runs the four pipelines side by side and checks each run against the official records. All results come from the validation split; RIFT never opens the test split.
 \end{abstract}
 
 \end{frontmatter}
@@ -93,7 +93,7 @@ All conditions use the same Qwen2.5-7B-Instruct \citep{qwen2024qwen25}, fine-tun
 \section{Results and discussion}
 
 \begin{table}[t]
-\caption{Official validation results ($n=\nQueries$, one run per condition). EM: exact match (count in brackets); Fields: accuracy over all fields; Wrong: wrong fields; Time: mean time per request, descriptive only.}
+\caption{Official validation results ($n=\nQueries$, one run per condition). EM: exact match (count in brackets); Fields: accuracy over all fields; Wrong: wrong fields in usable outputs (the \parseErrors{} unusable outputs per condition are excluded, but count as wrong in Fields); Time: mean time per request, descriptive only.}
 \label{tab:main}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -110,18 +110,18 @@ All conditions use the same Qwen2.5-7B-Instruct \citep{qwen2024qwen25}, fine-tun
 \input{generated/table_contrasts.tex}
 \end{table}
 
-\textbf{The Guard helps B without breaking anything.} D's raw output equals B's (\emDraw{} exact), so the gain (\emD{} vs.\ \emB{} exact, \diffDBtwo{} points, paired 95\,\% CI \ciDBtwo) is due to the Guard alone: the \guardFixedQueries{} requests \fixedIds{} turn from wrong to exact and none the other way (exact McNemar $p=\pDBfour$). Three corrections come from the rule rejecting a trip type that the request never states, two from the supplier rule, and one each from the impossible-date and direct-flight rules.
+\textbf{The Guard helps B without losing any exact request.} D's raw output equals B's (\emDraw{} exact), so the gain (\emD{} vs.\ \emB{} exact, \diffDBtwo{} points, paired 95\,\% CI \ciDBtwo) is due to the Guard alone: the \guardFixedQueries{} requests \fixedIds{} turn from wrong to exact and none the other way (exact McNemar $p=\pDBfour$). It does make \guardRejectedCorrect{} false field rejections (below). Three corrections come from the rule rejecting a trip type that the request never states, two from the supplier rule, and one each from the impossible-date and direct-flight rules.
 
 \textbf{But it is not a fix-all, and its significance is fragile.} D remains \absDA{} points below A (post hoc, $p=\pDA$) and does not differ from C. The Guard marks \guardSupportedPct\,\% of the \guardEvaluable{} evaluable fields as supported and \guardUnverifiedPct\,\% as unverified, and rejects \guardRejected. Of the rejected values, \guardRejectedWrong{} were wrong in the raw output and \guardRejectedCorrect{} were false rejections, both in requests that were already wrong. Only \guardDetectPct\,\% of the \guardWrongRaw{} wrong evaluable fields are flagged, and \guardSupportedWrong{} wrong values are labelled supported. Because the Guard resets but never repairs, only \fateFixed{} of the \guardRejectedWrong{} correct rejections yield a right field (the others leave a wrong value replaced by ``unknown''), and a perfect reset-only guard could repair at most \ceilB{} of B's \failB{} failing requests. Two of the \guardFixedQueries{} fixes come from the supplier rule; without them the contrast is \sensDonly{} vs.\ 0 and the exact $p=\sensP$ is no longer significant at 0.05: the direction of the effect holds, its significance does not.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_em_by_condition.pdf}
+\includegraphics[width=0.78\columnwidth]{figures/fig_em_by_condition.pdf}
 \caption{Exact match by condition on the \nQueries{} validation requests.}
 \label{fig:em}
 \end{figure}
 
-\textbf{Where the errors come from.} Temporal reasoning is the leading source of annotated error events in every condition, and the one where retrieval hurts most: \temporalA{} events for A against \temporalB, \temporalC{} and \temporalD{} for B, C and D (wrong years \yearErrA{} vs.\ \yearErrB; unresolved relative dates \relDateA{} vs.\ \relDateB, \relDateC, \relDateD). A plausible, untested explanation is that demonstrations carry absolute dates tied to other reference dates. Across conditions, \allFourCorrect{} requests are right in all four and \allFourWrong{} are wrong in all four. Latency, measured once without load control, roughly doubles with retrieval (Table~\ref{tab:main}); the longest prompt needs \maxTokC{} of the 4,096 tokens, and \parseErrors{} requests per condition fail to parse.
+\textbf{Where the errors come from.} Temporal reasoning is the leading source of annotated error events in every condition, and the one where retrieval hurts most: \temporalA{} events for A against \temporalB, \temporalC{} and \temporalD{} for B, C and D (wrong years \yearErrA{} vs.\ \yearErrB; unresolved relative dates \relDateA{} vs.\ \relDateB, \relDateC, \relDateD). A plausible, untested explanation: demonstrations carry dates tied to other reference dates. Across conditions, \allFourCorrect{} requests are right in all four and \allFourWrong{} are wrong in all four. Latency, measured once, roughly doubles with retrieval (Table~\ref{tab:main}); the longest prompt needs \maxTokC{} of the 4,096 tokens, and \parseErrors{} outputs per condition, although valid JSON, violate the schema or contract and are unusable.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -152,7 +152,7 @@ D & round\_trip $\to$ null (exact) & \emph{unsupported} (\texttt{trip\_type\_wit
 
 For these three requests, an independent comparator confirms that retrieval, packing and prompts are identical to the official runs (12 of 12 prompt hashes) and that replaying the recorded raw outputs through the adapter and the Guard reproduces every official output and Guard record.
 
-\textbf{Availability.} Code: \CODEURL. The pinned 4.7\,GB model file is not yet hosted publicly: without it, \texttt{--retrieval-only}, \texttt{--replay} and \texttt{--self-test} still run, but live generation requires its publication by the model owner.
+\textbf{Availability.} Code: \CODEURL. Demo video: \VIDEOURL. The pinned 4.7\,GB model file is not yet hosted publicly: without it, \texttt{--retrieval-only}, \texttt{--replay} and \texttt{--self-test} still run, but live generation requires its publication by the model owner.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -160,11 +160,8 @@ For these three requests, an independent comparator confirms that retrieval, pac
 
 \textbf{Limitations.} The validation is only partially independent: the rules for years and suppliers were designed after consulting the aggregate errors of B and C on this same validation set. The same split also monitored the model's fine-tuning (Section~3); no checkpoint was actually selected on it, but absolute scores may be optimistic, and A, whose prompt matches the fine-tuning format, may benefit most. The results rest on one fine-tuned 7B model in 4-bit quantisation, one seed, greedy decoding and one run per condition; \nQueries{} synthetic requests (mostly French, not reviewed by a human) give wide intervals and may not transfer to real requests, other languages or other models. The retrieval corpus is the model's own training split and the training prompts hold no demonstrations, so the advantage of A may not hold for a non-fine-tuned model. The Guard is lexical, tuned to the phrasings of this dataset, has low recall and was officially evaluated only on B's outputs. Error mechanisms were annotated by a single annotator (an AI assistant; all \nAnnotations{} annotations are published for audit), and the single prompt-injection case allows no robustness claim.
 
-\textbf{Conclusion.} In this setting, retrieved demonstrations did not improve a fine-tuned small model and degraded its date handling, whereas a deterministic evidence check removed part of the resulting errors without any regression. RIFT makes these comparisons reproducible and inspectable end to end. Next steps are testing non-fine-tuned models and several seeds, applying the Guard to A's outputs, and widening its evidence rules beyond the phrasings seen so far.
+\textbf{Conclusion.} In this setting, retrieved demonstrations did not improve a fine-tuned small model and degraded its date handling, whereas a deterministic evidence check removed part of the resulting errors without losing any exact request. RIFT makes these comparisons reproducible and inspectable end to end. Next steps are testing non-fine-tuned models and several seeds, applying the Guard to A's outputs, and widening its evidence rules beyond the phrasings seen so far.
 
-\begin{ack}
-AI assistants (large language models) were used to develop the code and analysis scripts and to draft this paper, including the error annotation described above; the authors are responsible for its content.
-\end{ack}
 
 \bibliography{references}
 

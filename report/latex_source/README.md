@@ -8,8 +8,8 @@ This folder is a self-contained LaTeX project: upload the zip to Overleaf (New P
 * The paper was compiled here with Tectonic (XeTeX engine) and checked at 3 pages of content plus 1 page of references. Overleaf's default engine is pdfLaTeX,
   which could not be tested on the authors' machine: if a font or bibliography error appears, try XeLaTeX.
 * Bibliography: BibTeX (`references.bib`), run automatically by Overleaf.
-* **Placeholders to complete before submission** (nothing is invented): the author names (`\author` block), the affiliation (`\address`), the public code URL
-  (`\CODEURL`), the public video URL (`\VIDEOURL`) and the sentence on the use of AI assistants (environment `ack`).
+* **Nothing is left to fill in**: the author names (`\author` block), the affiliation (`\address`), the public code URL (`\CODEURL`) and the public video URL
+  (`\VIDEOURL`) are set in `main.tex`. The paper has no acknowledgements section (decision of the authors).
 * Provenance of the numbers: no number of the text is typed by hand. The macros of `generated/numbers.tex` and the two tables are produced by `tools/make_tables.py`
   from the consolidated analysis of the four official runs (`results_comparison.json`, `error_analysis.json`; these inputs are not part of this project). The script recomputes the
   contrasts independently and stops on any disagreement; `generated/numbers.json` is the audit trail (it records the SHA-256 of its input).
